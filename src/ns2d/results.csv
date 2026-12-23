@@ -1,0 +1,21 @@
+mach,grid,time_stepping,alpha_deg,mean_cl,swing_q2,swing_q3,swing_q4
+0.725,fine at trailing edge,local,4.95,0.7293,0.00254,0.00154,0.00098
+0.725,fine at trailing edge,local,5.0,0.6539,0.16367,0.16320,0.16318
+0.725,fine near shock,local,4.6,0.7150,0.00012,0.00002,0.00012
+0.725,fine near shock,local,4.7,0.6706,0.00937,0.02322,0.17885
+0.725,even spacing,local,4.7,0.7394,0.00041,0.00000,0.00001
+0.725,even spacing,local,4.8,0.6695,0.02906,0.15074,0.16369
+0.725,coarse at trailing edge,local,4.6,0.7626,0.00126,0.00111,0.00098
+0.725,coarse at trailing edge,local,4.7,0.7019,0.13226,0.15056,0.15013
+0.8,fine at trailing edge,local,2.6,0.4878,0.00007,0.00000,0.00000
+0.8,fine at trailing edge,local,2.7,0.4606,0.06482,0.06358,0.06358
+0.725,fine at trailing edge,true,4.95,0.7293,0.00108,0.00015,0.00003
+0.725,fine at trailing edge,true,5.0,0.6937,0.09917,0.10632,0.09985
+0.725,fine near shock,true,4.6,0.7127,0.00020,0.00002,0.00000
+0.725,fine near shock,true,4.7,0.6401,0.20013,0.20955,0.18933
+0.725,even spacing,true,4.8,0.7365,0.01567,0.00029,0.00002
+0.725,even spacing,true,4.9,0.6572,0.22504,0.20701,0.19973
+0.725,coarse at trailing edge,true,4.7,0.7426,0.02782,0.01221,0.00290
+0.725,coarse at trailing edge,true,4.8,0.7017,0.16767,0.15391,0.15258
+0.8,fine at trailing edge,true,2.8,0.4672,0.00294,0.00022,0.00004
+0.8,fine at trailing edge,true,2.9,0.4702,0.05966,0.05192,0.05175
