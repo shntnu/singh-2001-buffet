@@ -391,10 +391,12 @@ footer a:hover { text-decoration: underline; }
 </div>
 </header>
 <main><aside id="corrections" style="margin:0 0 20px;padding:14px 18px;background:var(--bg-surface);border:1px solid var(--border-default);border-left:4px solid var(--accent-amber);border-radius:8px;font-size:14px;line-height:1.6">
-<strong>Two conclusions on this page were later corrected.</strong> The conversation is kept as it was recorded. Newer tests in the <a href="buffet-hopf-lab.html" style="color:var(--accent-blue)">current lab</a> changed two things:
+<strong>Four conclusions on this page were later corrected.</strong> The conversation is kept as it was recorded. The first two changed after newer tests in the <a href="buffet-hopf-lab.html" style="color:var(--accent-blue)">current lab</a>, the last two after checking the original wind-tunnel report:
 <ul style="margin:8px 0;padding-left:20px">
 <li><strong>Smooth grids do not protect the onset angle.</strong> The 0.03 degree shift quoted here came from a grid with equal cells between the shock and the trailing edge, so the small shift was built in. Stretching the cells there can move onset by more than a degree.</li>
 <li><strong>Not every aggressive implicit solver blows up past onset.</strong> The one tested here does, but a fully coupled one can settle on a steady answer and miss the buffet entirely.</li>
+<li><strong>The results are reasonably close to experiment, not unusually close.</strong> The three onsets lie inside the shaded band of Fig. 8, but they are about 0.7, 0.4 and 0.3 degrees above the onset curve in the wind-tunnel report (<a href="https://ntrs.nasa.gov/citations/19850019511" style="color:var(--accent-blue)">McDevitt and Okuno 1985</a>, Fig. 25f). Some of the other methods in Fig. 8 come closer and some do not.</li>
+<li><strong>Extra damping was not shown to improve the match.</strong> That explanation was never tested. At Mach 0.725 the paper's 4.8 degrees is about 0.7 above the wind-tunnel curve, while the Bartels steady result it was said to improve on, 3.7 degrees, is about 0.4 below.</li>
 </ul>
 The solver lab embedded further down is the older version.
 </aside><div class="messages">
