@@ -390,7 +390,14 @@ footer a:hover { text-decoration: underline; }
 </div>
 </div>
 </header>
-<main><div class="messages">
+<main><aside id="corrections" style="margin:0 0 20px;padding:14px 18px;background:var(--bg-surface);border:1px solid var(--border-default);border-left:4px solid var(--accent-amber);border-radius:8px;font-size:14px;line-height:1.6">
+<strong>Two conclusions on this page were later corrected.</strong> The conversation is kept as it was recorded. Newer tests in the <a href="buffet-hopf-lab.html" style="color:var(--accent-blue)">current lab</a> changed two things:
+<ul style="margin:8px 0;padding-left:20px">
+<li><strong>Smooth grids do not protect the onset angle.</strong> The 0.03 degree shift quoted here came from a grid with equal cells between the shock and the trailing edge, so the small shift was built in. Stretching the cells there can move onset by more than a degree.</li>
+<li><strong>Not every aggressive implicit solver blows up past onset.</strong> The one tested here does, but a fully coupled one can settle on a steady answer and miss the buffet entirely.</li>
+</ul>
+The solver lab embedded further down is the older version.
+</aside><div class="messages">
 <div class="message user" data-ordinal="0"><div class="message-header"><span class="message-role">user</span><span class="message-time">2026-12-21 13:55:39</span></div><div class="message-content">This is a paper written by my father two and a half decades ago. We are exploring how agent-driven research can help us understand and visualize it. Please study the paper deeply and bring out its core concepts visually so he can walk me through it now, and so we can build on it from there.</div></div>
 <div class="message assistant focused-hidden" data-ordinal="1"><div class="message-header"><span class="message-role">assistant</span><span class="message-time">2026-12-21 13:55:39</span></div><div class="message-content"><div class="tool-block">[Read: read_file]</div></div></div>
 <div class="message assistant focused-hidden" data-ordinal="3"><div class="message-header"><span class="message-role">assistant</span><span class="message-time">2026-12-21 13:55:45</span></div><div class="message-content"><div class="tool-block">[Write: write_file]</div></div></div>
