@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live 1D Shock-Buffet CFD Lab - Why Steady RK5+MG Works</title>
+  <title>Live 1D Shock-Buffet CFD Lab - When a Steady Solver Sees Buffet</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
   <style>
     * { box-sizing: border-box; }
@@ -142,10 +142,10 @@ html, body {
             Live Numerical Lab | Real 1D Finite-Volume SBLI PDE Solver Running In-Browser
           </div>
           <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">
-            Why J. P. Singh's Steady Solver Stayed Bounded &amp; Hit Experiment
+            When Does a Steady Solver See Buffet?
           </h1>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Three real solvers running side-by-side on the exact same JST shock-capturing finite-volume residual R(W; alpha) with Lee (1990) feedback.
+            J. P. Singh's accelerated scheme and three other solvers, side by side on the same 1D model of a shock, separation and Lee (1990) feedback.
           </p>
         </div>
         <div class="flex flex-wrap gap-2 text-xs font-mono">
@@ -156,15 +156,15 @@ html, body {
 
       <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pt-2 border-t border-[var(--card-border)]" role="tablist">
         <button class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium" role="tab" aria-selected="true" data-tab="sim">
-          1. Live 3-Solver PDE Lab &amp; Eigenvalues
+          1. Live 4-Solver PDE Lab &amp; Eigenvalues
         </button>
         <button class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium" role="tab" aria-selected="false" data-tab="answers">
-          2. Deep Answers to Your Two Questions
+          2. Answers to Your Two Questions
         </button>
       </nav>
     </header>
 
-    <!-- TAB 1: LIVE 3-SOLVER PDE LAB -->
+    <!-- TAB 1: LIVE 4-SOLVER PDE LAB -->
     <section id="tab-sim" class="space-y-4">
 
       <!-- Controls -->
@@ -172,10 +172,10 @@ html, body {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-medium text-[var(--muted-foreground)]">Operating Point:</span>
-            <button class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-alpha="4.4">4.4 deg (Steady)</button>
-            <button class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-alpha="4.7">4.7 deg (Edge)</button>
-            <button class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono active" data-alpha="5.0">5.0 deg (Buffet!)</button>
-            <button class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-alpha="5.3">5.3 deg (Strong)</button>
+            <button class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-alpha="4.4">4.4 deg (Below onset)</button>
+            <button class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-alpha="4.7">4.7 deg (Near onset)</button>
+            <button class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono active" data-alpha="5.0">5.0 deg (Past onset)</button>
+            <button class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-alpha="5.8">5.8 deg (Well past)</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-step" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono hover:opacity-80">+0.1 deg</button>
@@ -187,28 +187,33 @@ html, body {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--card-border)]">
           <label class="space-y-1 block">
             <div class="flex justify-between text-xs">
-              <span class="text-[var(--muted-foreground)]">Angle of Attack Parameter (alpha) - True Hopf onset = 4.83 deg</span>
+              <span class="text-[var(--muted-foreground)]">Angle of Attack Parameter (alpha)</span>
               <span id="alpha-readout" class="font-mono font-semibold tabular-nums">5.0 deg</span>
             </div>
-            <input id="alpha-slider" type="range" min="4.0" max="5.4" step="0.1" value="5.0" class="w-full accent-[var(--primary)]" />
+            <input id="alpha-slider" type="range" min="3.5" max="6.4" step="0.1" value="5.0" class="w-full accent-[var(--primary)]" />
           </label>
 
           <div class="space-y-1">
-            <div class="text-xs text-[var(--muted-foreground)]">Grid Stretching Topology (Watch the Eigenvalue Shift!)</div>
-            <div class="flex flex-wrap gap-2">
-              <button id="grid-airfoil" class="pill-btn active px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono">
-                Smooth Airfoil C-Grid (33.3x dt ratio)
-              </button>
-              <button id="grid-bad" class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono">
-                Harsh Stretch Inside Wavemaker (27.0x)
-              </button>
+            <label class="space-y-1 block">
+              <div class="flex justify-between gap-2 text-xs">
+                <span class="text-[var(--muted-foreground)]">Cell Stretching Between Shock and Trailing Edge</span>
+                <span id="ratio-readout" class="font-mono font-semibold tabular-nums text-right">uniform</span>
+              </div>
+              <input id="ratio-slider" type="range" min="0" max="12" step="1" value="6" class="w-full accent-[var(--primary)]" />
+            </label>
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span>finer at trailing edge</span><span>finer at shock</span>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="grid-uniform" class="pill-btn active px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono">Uniform (original "smooth" grid)</button>
+              <button id="grid-harsh" class="pill-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono">Harsh: clustered mid-chord</button>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Solver Status Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between">
             <span class="font-semibold flex items-center gap-1.5">
@@ -235,13 +240,25 @@ html, body {
           <div class="flex items-center justify-between">
             <span class="font-semibold flex items-center gap-1.5">
               <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--error);"></span>
-              3. Decoupled Implicit (CFL -&gt; 60)
+              3. Decoupled Implicit
             </span>
             <span id="stat-imp-badge" class="font-mono px-1.5 py-0.5 rounded border border-[var(--border)]">RUNNING</span>
           </div>
           <div id="stat-imp-info" class="font-mono text-[var(--muted-foreground)] tabular-nums">Iter: 0 | |R|_inf: 0.00</div>
         </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-4);"></span>
+              4. Coupled Implicit
+            </span>
+            <span id="stat-cpl-badge" class="font-mono px-1.5 py-0.5 rounded border border-[var(--border)]">RUNNING</span>
+          </div>
+          <div id="stat-cpl-info" class="font-mono text-[var(--muted-foreground)] tabular-nums">Iter: 0 | |R|_inf: 0.00</div>
+        </div>
       </div>
+      <p id="truth-line" class="text-sm leading-relaxed"></p>
 
       <!-- Main Visual Row: Spatial Shock Field + Eigenvalue Spectrum -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -287,15 +304,16 @@ html, body {
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold">Live Lift Convergence / Oscillation History (All 3 Solvers Side-by-Side)</h2>
+            <h2 class="text-sm font-semibold">Live Lift History (All 4 Solvers Side-by-Side)</h2>
             <p class="text-xs text-[var(--muted-foreground)]">
-              Watch how Singh's RK5+LTS+IRS+MG reaches the same steady/unsteady verdict far faster than global time stepping and NEVER blows up like the decoupled implicit solver.
+              Past the true onset, a solver that sees buffet keeps oscillating. One that goes flat has missed it. One that leaves the chart has blown up.
             </p>
           </div>
           <div class="flex flex-wrap gap-3 text-xs text-[var(--muted-foreground)]">
             <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5" style="background: var(--chart-2);"></span> Singh RK5+MG (MG cycles)</span>
-            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5" style="background: var(--chart-1);"></span> Time-Accurate (10x steps/tick)</span>
-            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5" style="background: var(--error);"></span> Decoupled Implicit (CFL -&gt; 60)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5" style="background: var(--chart-1);"></span> Time-Accurate</span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5" style="background: var(--error);"></span> Decoupled Implicit (dashed)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5" style="background: var(--chart-4);"></span> Coupled Implicit (dotted)</span>
           </div>
         </div>
         <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
@@ -305,53 +323,54 @@ html, body {
 
     </section>
 
-    <!-- TAB 2: DEEP ANSWERS TO DR. SINGH'S TWO QUESTIONS -->
+    <!-- TAB 2: ANSWERS TO DR. SINGH'S TWO QUESTIONS -->
     <section id="tab-answers" class="hidden space-y-4">
 
       <!-- Question 1 -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
         <div class="space-y-1">
           <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--chart-1);">Question 1</div>
-          <h2 class="text-base font-semibold">Why Do Most Steady Codes Diverge in Buffet, Yet Your Code Stayed Bounded?</h2>
+          <h2 class="text-base font-semibold">Why Did Your Code Stay Bounded When Many Steady Codes Diverge?</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Six years after your paper, Crouch et al. (2007, 2009) proved that NACA 0012 transonic buffet onset is a
-            <span class="text-[var(--foreground)] font-medium">supercritical Hopf bifurcation</span>: past alpha_crit, the steady fixed point loses stability,
-            but nonlinear shock-separation restoring forces arrest growth into a bounded limit cycle rather than blowing up to infinity.
-            Most steady codes still diverge here because of how they step - and your NAL code avoided all four classic blow-up traps:
+            Crouch et al. (2007, 2009) later described buffet onset on the NACA 0012 as a Hopf bifurcation: past onset the steady flow becomes unstable,
+            but the growth levels off into a bounded oscillation. What a steady solver does there depends on how it takes its steps.
+            In this lab, on the uniform grid at 5.0 deg, three steady solvers given the same equations do three different things:
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">1. Explicit CFL-Tethered RK5 vs. Large-CFL Implicit LHS</div>
+            <div class="font-semibold text-[var(--foreground)]">Your scheme: oscillates, stays bounded</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Implicit steady codes (ADI, LU-SGS, approximate factorization) ramp CFL to 50-1000 using an approximate or block-decoupled Jacobian.
-              Once the shock begins moving across cells and separation reverses, that lagged LHS Jacobian mismatches the nonlinear shock jump and overshoots into negative density/pressure (NaN).
-              Your explicit 5-stage RK (Eq. 2) stays strictly CFL-tethered to the physical flux balance, so iterates spiral smoothly onto the bounded limit cycle instead of overshooting.
+              Explicit Runge-Kutta steps are kept small by the CFL limit, so the iterates follow the flow's own growth and its own levelling-off.
+              Smoothing and multigrid speed this up without changing the outcome here.
             </p>
           </div>
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">2. High-Frequency Low-Pass Filter (JST + IRS + RK5)</div>
+            <div class="font-semibold text-[var(--foreground)]">Decoupled implicit: blows up</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              The Martinelli-scaled JST dissipation, variable-coefficient IRS, and 5-stage RK weights (1/4, 1/6, 3/8, 1/2, 1 with dissipation blending beta=0.56, gamma=0.44)
-              aggressively damp grid-scale odd-even oscillations and shock overshoots while leaving the low-frequency global buffet mode intact and bounded.
+              It combines a frozen Jacobian, no coupling between shock, separation and feedback, and steps up to CFL 50.
+              At this angle, holding it at CFL 4 or rebuilding the Jacobian every step keeps it bounded.
+              It also fails to settle below onset, so its trouble is not a buffet signal.
             </p>
           </div>
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">3. Algebraic Baldwin-Lomax vs. Stiff k-omega / k-epsilon PDEs</div>
+            <div class="font-semibold text-[var(--foreground)]">Coupled implicit: converges and misses buffet</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Many steady RANS codes blow up in buffet because stiff 2-equation turbulence transport PDEs (k, omega) lose positivity or suffer wild eddy-viscosity spikes across an oscillating shock foot under multigrid + local time stepping.
-              Zero-equation Baldwin-Lomax recomputes mu_t algebraically at every step - zero extra stiff PDEs to go negative or destabilize multigrid.
-            </p>
-          </div>
-          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">4. Gentle Continuation (0.1-0.2 deg) + Clean C-Grid</div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Marching alpha upward from an already converged steady flow keeps the state inside the attractor basin (avoiding violent startup shock transients),
-              and your 1996 grid-quality criteria (Singh [12]) eliminated high-skewness cells near the shock foot.
+              With the full, up-to-date Jacobian it settles on the steady flow, even though that flow is unstable.
+              A large implicit step damps a growing oscillation whenever dt &gt; 2s/(s<sup>2</sup> + w<sup>2</sup>), for growth rate s and frequency w.
+              At 5.0 deg that already happens near CFL 3-4.
             </p>
           </div>
         </div>
+        <p class="text-sm leading-relaxed">
+          So your premise, that an unsteady flow stays unsteady under acceleration, holds for your scheme on this grid but not for every steady solver.
+          Small explicit steps are what kept the buffet visible. A more aggressive solver could have converged and reported no buffet.
+        </p>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Not tested here: the algebraic Baldwin-Lomax model (no extra turbulence equations to go unstable), your dissipation settings, and marching up in small alpha steps may all have helped too.
+          This model has no turbulence equations, and its separation equation has a built-in limit on growth, so some of the boundedness is assumed.
+        </p>
       </div>
 
       <!-- Question 2 -->
@@ -360,42 +379,58 @@ html, body {
           <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--chart-2);">Question 2</div>
           <h2 class="text-base font-semibold">Why Did Your Steady-Code Boundary Match Experiment So Closely?</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Your instinct that this is "pleasantly surprising" is dead-on.
-            In general, preconditioning a Jacobian by a spatially varying local time-step matrix P_LTS * J <em>can</em> shift a complex Hopf bifurcation!
-            Our live PDE experiment reveals the exact combination of deep mathematics and fortunate aerodynamics that made your NACA 0012 numbers land squarely inside McDevitt et al. (1985):
+            This lab does not answer that, and it suggests the match was not guaranteed.
+            Local time stepping leaves the steady flow itself unchanged but can move the angle at which it becomes unstable.
+            How far depends on how the cells are stretched between the shock and the trailing edge:
           </p>
         </div>
 
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs tabular-nums">
+            <thead>
+              <tr class="text-left text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                <th class="py-1.5 pr-3 font-medium">Cells between shock and trailing edge</th>
+                <th class="py-1.5 pr-3 font-medium">Time-step spread there</th>
+                <th class="py-1.5 pr-3 font-medium">True onset</th>
+                <th class="py-1.5 pr-3 font-medium">With local time stepping</th>
+                <th class="py-1.5 font-medium">Your full scheme</th>
+              </tr>
+            </thead>
+            <tbody id="onset-table"></tbody>
+          </table>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">1. Compact Wavemaker + Smooth C-Grid</div>
+            <div class="font-semibold text-[var(--foreground)]">Correction to the earlier version</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Adjoint global stability analyses (Crouch 2009; Sartor 2015) proved the buffet "wavemaker" lives in a compact region from the shock foot to the trailing edge - NOT in the far field.
-              On a smooth C-grid (like yours), local dt varies smoothly across that core while stretching 100x-1000x only in the outer field.
-              Inside the wavemaker, P_LTS acts nearly like a scalar constant, shifting the frequency but barely shifting Re(lambda) = 0 (only +0.034 deg in Tab 1's 33.3x-LTS test - versus &gt;1 deg on a poorly stretched grid!).
+              This page used to say a smooth C-grid protects the onset angle, citing a shift of only 0.034 deg.
+              That grid has equal cells between shock and trailing edge, so the time step barely varies there and a small shift was built in.
+              Making cells 1.25x larger at one end of that region moves onset by 0.3 to 0.5 deg, and stronger stretching can move it by more than a degree.
             </p>
           </div>
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">2. NACA 0012's Clean Bifurcation</div>
+            <div class="font-semibold text-[var(--foreground)]">The error can go either way</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Unlike thick circular-arc airfoils (which suffer antisymmetric shock switching, hysteresis, and Reynolds-number sensitivity),
-              NACA 0012 has a clean one-sided supercritical Hopf bifurcation with no hysteresis and weak trailing-edge separation right up to onset.
-              Just before onset, the boundary layer is still thin enough that Baldwin-Lomax predicts shock location and displacement thickness accurately.
+              Finer cells near the trailing edge make buffet appear too early. Finer cells near the shock delay it.
+              With cells twice as large at the trailing edge, your scheme settles to a steady flow at 5.0 deg, past the true onset.
             </p>
           </div>
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">3. Beneficial Damping Alignment</div>
+            <div class="font-semibold text-[var(--foreground)]">What the paper itself shows</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Look at Fig. 8 at M = 0.725: Bartels's steady k-omega SST actually triggered <em>too early</em> (3.7 deg vs experimental 4.13-4.80 deg) because SST's shear-stress limiter yields lower eddy viscosity behind the shock.
-              Baldwin-Lomax + JST scalar dissipation + IRS added just enough extra damping to nudge onset ~0.5-0.8 deg higher - landing squarely inside McDevitt's experimental band across all three Mach numbers (4.8, 2.9, 1.6 deg).
+              Your onsets (4.8, 2.9 and 1.6 deg) lie inside the shaded band of Fig. 8.
+              At Mach 0.775, though, the text quotes an experimental range of 3.5-4.0 deg, which would put 2.9 deg below it.
             </p>
           </div>
         </div>
-
-        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
-          <span class="font-semibold text-[var(--foreground)]">Honest engineering boundary (where to expect differences):</span>
-          On a thick supercritical airfoil with strong aft camber and massive trailing-edge separation (such as OAT15A), Baldwin-Lomax tends to over-predict eddy viscosity in the thick separated shear layer and delay buffet onset.
-          On NACA 0012 at Re = 10<sup>7</sup>, where onset is triggered by shock-foot breakdown with weak pre-onset trailing-edge separation, all three effects aligned cleanly in your favor.
+        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed space-y-1.5">
+          <p><span class="font-semibold text-[var(--foreground)]">Limits of this model:</span>
+          it is one-dimensional. On a real 321 x 65 C-grid the strongest stretching runs away from the wall, through the boundary layer, and nothing here represents that.
+          The turbulence model and dissipation may also have shifted your onset; that is untested.</p>
+          <p><span class="font-semibold text-[var(--foreground)]">Questions only you can answer:</span>
+          How was your grid spaced along the surface near the shock and trailing edge? Did onset move when you changed the grid? Where did the 3.5-4.0 deg range come from?</p>
+          <p><span class="font-semibold text-[var(--foreground)]">What would settle it:</span>
+          one 2D case, such as Mach 0.725, run on the same grid with and without local time stepping.</p>
         </div>
       </div>
 
@@ -407,45 +442,66 @@ html, body {
     // =========================================================================
     // PRECOMPUTED EXACT SCIPY EIGENVALUES (from buffet_hopf_solver.py)
     // =========================================================================
+    // Rows: 13 core gradings (UNIFORM_IDX is the original "smooth" grid) then the sinh "harsh" grid.
+    // onset_* are zero crossings in deg; null means no crossing up to alpha = 6.4.
     const EIG_DATA = {
-      airfoil: [
-        { alpha: 4.0, x_sh: 0.4092, re_true: -0.1277, im_true: 1.611, re_lts: -0.1225, im_lts: 1.549, dt_ratio: 33.3 },
-        { alpha: 4.1, x_sh: 0.4055, re_true: -0.1158, im_true: 1.612, re_lts: -0.1116, im_lts: 1.550, dt_ratio: 33.3 },
-        { alpha: 4.2, x_sh: 0.4020, re_true: -0.0925, im_true: 1.615, re_lts: -0.0900, im_lts: 1.553, dt_ratio: 33.3 },
-        { alpha: 4.3, x_sh: 0.3987, re_true: -0.0702, im_true: 1.617, re_lts: -0.0692, im_lts: 1.557, dt_ratio: 33.3 },
-        { alpha: 4.4, x_sh: 0.3953, re_true: -0.0663, im_true: 1.616, re_lts: -0.0659, im_lts: 1.556, dt_ratio: 33.3 },
-        { alpha: 4.5, x_sh: 0.3920, re_true: -0.0446, im_true: 1.618, re_lts: -0.0456, im_lts: 1.559, dt_ratio: 33.3 },
-        { alpha: 4.6, x_sh: 0.3889, re_true: -0.0246, im_true: 1.620, re_lts: -0.0270, im_lts: 1.562, dt_ratio: 33.3 },
-        { alpha: 4.7, x_sh: 0.3861, re_true: -0.0063, im_true: 1.621, re_lts: -0.0099, im_lts: 1.564, dt_ratio: 33.3 },
-        { alpha: 4.8, x_sh: 0.3833, re_true: -0.0040, im_true: 1.620, re_lts: -0.0081, im_lts: 1.564, dt_ratio: 33.3 },
-        { alpha: 4.9, x_sh: 0.3806, re_true:  0.0101, im_true: 1.621, re_lts:  0.0049, im_lts: 1.565, dt_ratio: 33.3 },
-        { alpha: 5.0, x_sh: 0.3782, re_true:  0.0265, im_true: 1.623, re_lts:  0.0202, im_lts: 1.568, dt_ratio: 33.3 },
-        { alpha: 5.1, x_sh: 0.3759, re_true:  0.0415, im_true: 1.624, re_lts:  0.0342, im_lts: 1.570, dt_ratio: 33.3 },
-        { alpha: 5.2, x_sh: 0.3738, re_true:  0.0552, im_true: 1.626, re_lts:  0.0468, im_lts: 1.572, dt_ratio: 33.3 }
-      ],
-      bad_stretch: [
-        { alpha: 4.0, x_sh: 0.4039, re_true: -0.1310, im_true: 1.617, re_lts: 0.0360, im_lts: 0.878, dt_ratio: 27.0 },
-        { alpha: 4.1, x_sh: 0.4003, re_true: -0.1079, im_true: 1.619, re_lts: 0.0558, im_lts: 0.883, dt_ratio: 27.0 },
-        { alpha: 4.2, x_sh: 0.3968, re_true: -0.0868, im_true: 1.620, re_lts: 0.0742, im_lts: 0.887, dt_ratio: 27.0 },
-        { alpha: 4.3, x_sh: 0.3933, re_true: -0.0773, im_true: 1.619, re_lts: 0.0867, im_lts: 0.892, dt_ratio: 27.0 },
-        { alpha: 4.4, x_sh: 0.3899, re_true: -0.0561, im_true: 1.621, re_lts: 0.1042, im_lts: 0.897, dt_ratio: 27.0 },
-        { alpha: 4.5, x_sh: 0.3866, re_true: -0.0370, im_true: 1.621, re_lts: 0.1201, im_lts: 0.902, dt_ratio: 27.0 },
-        { alpha: 4.6, x_sh: 0.3836, re_true: -0.0321, im_true: 1.620, re_lts: 0.1289, im_lts: 0.906, dt_ratio: 27.0 },
-        { alpha: 4.7, x_sh: 0.3806, re_true: -0.0185, im_true: 1.620, re_lts: 0.1412, im_lts: 0.911, dt_ratio: 27.0 },
-        { alpha: 4.8, x_sh: 0.3777, re_true:  0.0008, im_true: 1.621, re_lts: 0.1559, im_lts: 0.916, dt_ratio: 27.0 },
-        { alpha: 4.9, x_sh: 0.3750, re_true:  0.0162, im_true: 1.621, re_lts: 0.1684, im_lts: 0.920, dt_ratio: 27.0 },
-        { alpha: 5.0, x_sh: 0.3726, re_true:  0.0310, im_true: 1.621, re_lts: 0.1802, im_lts: 0.924, dt_ratio: 27.0 },
-        { alpha: 5.1, x_sh: 0.3702, re_true:  0.0253, im_true: 1.619, re_lts: 0.1817, im_lts: 0.927, dt_ratio: 27.0 },
-        { alpha: 5.2, x_sh: 0.3679, re_true:  0.0351, im_true: 1.619, re_lts: 0.1904, im_lts: 0.931, dt_ratio: 27.0 }
+      alphas: [3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 6.2, 6.3, 6.4],
+      grids: [
+        { mode: "airfoil", ratio: 0.3333, dt_all: 33.3, dt_core: 8.4, onset_true: 4.754, onset_lts: 4.168, onset_cycle: 4.18,
+          re_true: [-0.2264, -0.2309, -0.2133, -0.1879, -0.1626, -0.1349, -0.1299, -0.1186, -0.0907, -0.0634, -0.0359, -0.0141, -0.0346, -0.013, 0.0111, 0.0342, 0.0535, 0.0692, 0.0799, 0.0484, 0.0641, 0.0841, 0.1066, 0.1271, 0.144, 0.1569, 0.1669, 0.175, 0.1825, 0.1908, 0.2002],
+          re_lts: [-0.1141, -0.1156, -0.1002, -0.0785, -0.0568, -0.033, -0.0269, -0.0162, 0.0076, 0.0313, 0.0553, 0.0747, 0.059, 0.0778, 0.0987, 0.1189, 0.1359, 0.1498, 0.1593, 0.1322, 0.1455, 0.1625, 0.1818, 0.1994, 0.214, 0.2249, 0.2333, 0.24, 0.2461, 0.2531, 0.2608] },
+        { mode: "airfoil", ratio: 0.4, dt_all: 33.3, dt_core: 5.9, onset_true: 4.627, onset_lts: 4.08, onset_cycle: 4.093,
+          re_true: [-0.2392, -0.2199, -0.1979, -0.1752, -0.1762, -0.15, -0.1244, -0.0968, -0.0984, -0.0778, -0.0553, -0.0307, -0.0053, 0.0146, -0.0056, 0.013, 0.0314, 0.0522, 0.072, 0.0889, 0.1029, 0.0715, 0.0787, 0.0923, 0.1088, 0.1263, 0.145, 0.1621, 0.1771, 0.1895, 0.1994],
+          re_lts: [-0.1205, -0.1037, -0.0846, -0.0648, -0.0635, -0.0411, -0.019, 0.0048, 0.0056, 0.0236, 0.0432, 0.0645, 0.0867, 0.1044, 0.0887, 0.1048, 0.1207, 0.1388, 0.156, 0.1707, 0.1829, 0.1562, 0.162, 0.1734, 0.1873, 0.202, 0.2179, 0.2325, 0.2452, 0.2557, 0.2641] },
+        { mode: "airfoil", ratio: 0.5, dt_all: 33.3, dt_core: 3.83, onset_true: 4.731, onset_lts: 4.174, onset_cycle: 4.186,
+          re_true: [-0.2333, -0.2274, -0.2141, -0.1895, -0.1658, -0.1406, -0.1377, -0.1134, -0.0897, -0.0652, -0.0399, -0.0479, -0.0258, -0.0065, 0.0146, 0.0361, 0.0227, 0.032, 0.0482, 0.0613, 0.0774, 0.0949, 0.1119, 0.1272, 0.1401, 0.1101, 0.1156, 0.1253, 0.1348, 0.1462, 0.1588],
+          re_lts: [-0.1232, -0.1168, -0.1045, -0.0833, -0.0626, -0.0407, -0.0365, -0.0153, 0.0053, 0.0267, 0.0487, 0.0436, 0.0628, 0.0797, 0.0981, 0.1168, 0.1065, 0.1148, 0.1288, 0.1401, 0.1539, 0.169, 0.1837, 0.1968, 0.2079, 0.182, 0.1864, 0.1945, 0.2023, 0.2118, 0.2224] },
+        { mode: "airfoil", ratio: 0.6667, dt_all: 33.3, dt_core: 2.19, onset_true: 4.697, onset_lts: 4.346, onset_cycle: 4.36,
+          re_true: [-0.2367, -0.2321, -0.2102, -0.1878, -0.1644, -0.1527, -0.134, -0.1097, -0.0861, -0.0732, -0.0607, -0.0396, -0.0198, 0.0006, -0.0052, 0.014, 0.0294, 0.0437, 0.059, 0.0754, 0.0776, 0.0731, 0.0876, 0.0971, 0.1063, 0.1164, 0.1279, 0.1409, 0.1544, 0.1677, 0.1801],
+          re_lts: [-0.1541, -0.149, -0.1294, -0.1094, -0.0884, -0.0772, -0.0602, -0.0385, -0.0174, -0.0053, 0.0063, 0.0252, 0.0429, 0.0612, 0.0569, 0.074, 0.0878, 0.1006, 0.1142, 0.1288, 0.131, 0.1271, 0.1398, 0.1482, 0.1562, 0.165, 0.1749, 0.1863, 0.1981, 0.2098, 0.2207] },
+        { mode: "airfoil", ratio: 0.8, dt_all: 33.3, dt_core: 1.54, onset_true: 4.763, onset_lts: 4.466, onset_cycle: 4.475,
+          re_true: [-0.2439, -0.2252, -0.2046, -0.1834, -0.1771, -0.1509, -0.1268, -0.1045, -0.097, -0.0739, -0.0523, -0.0326, -0.0305, -0.0109, 0.0065, 0.0233, 0.0359, 0.0311, 0.0495, 0.0625, 0.0743, 0.0863, 0.0992, 0.1117, 0.0967, 0.1107, 0.1205, 0.1289, 0.1366, 0.1442, 0.1523],
+          re_lts: [-0.1873, -0.1702, -0.1515, -0.1321, -0.1258, -0.102, -0.0801, -0.0597, -0.0525, -0.0315, -0.0118, 0.0062, 0.0084, 0.0263, 0.0422, 0.0575, 0.069, 0.0648, 0.0815, 0.0932, 0.1038, 0.1146, 0.1262, 0.1375, 0.1236, 0.1362, 0.1449, 0.1523, 0.159, 0.1657, 0.1729] },
+        { mode: "airfoil", ratio: 0.9091, dt_all: 33.3, dt_core: 1.2, onset_true: 4.805, onset_lts: 4.724, onset_cycle: 4.737,
+          re_true: [-0.2375, -0.2324, -0.2115, -0.1895, -0.1664, -0.1566, -0.1342, -0.1103, -0.0872, -0.0832, -0.0597, -0.0388, -0.0193, -0.0205, -0.0009, 0.0163, 0.0318, 0.0466, 0.0454, 0.054, 0.0685, 0.0806, 0.0914, 0.1014, 0.1118, 0.1229, 0.1107, 0.1176, 0.1314, 0.1408, 0.149],
+          re_lts: [-0.2047, -0.1998, -0.1806, -0.1603, -0.1391, -0.1299, -0.1093, -0.0873, -0.066, -0.0623, -0.0406, -0.0213, -0.0033, -0.0044, 0.0137, 0.0295, 0.0438, 0.0573, 0.0561, 0.0638, 0.0771, 0.0882, 0.0979, 0.1071, 0.1165, 0.1266, 0.1147, 0.1208, 0.1335, 0.1419, 0.1493] },
+        { mode: "airfoil", ratio: 1.0, dt_all: 33.3, dt_core: 1.0, onset_true: 4.828, onset_lts: 4.862, onset_cycle: 4.884,
+          re_true: [-0.2419, -0.2234, -0.2042, -0.1965, -0.1716, -0.148, -0.1277, -0.1158, -0.0925, -0.0702, -0.0663, -0.0446, -0.0246, -0.0063, -0.004, 0.0101, 0.0265, 0.0415, 0.0552, 0.0683, 0.0593, 0.0742, 0.0865, 0.0976, 0.1074, 0.1165, 0.1255, 0.1351, 0.1351, 0.1289, 0.1416],
+          re_lts: [-0.228, -0.2109, -0.1932, -0.1862, -0.1632, -0.1413, -0.1225, -0.1116, -0.09, -0.0692, -0.0659, -0.0456, -0.027, -0.0099, -0.0081, 0.0049, 0.0202, 0.0342, 0.0468, 0.059, 0.0499, 0.0638, 0.0751, 0.0853, 0.0943, 0.1025, 0.1108, 0.1195, 0.1191, 0.1126, 0.1244] },
+        { mode: "airfoil", ratio: 1.1, dt_all: 33.3, dt_core: 1.2, onset_true: 4.767, onset_lts: 5.056, onset_cycle: 5.078,
+          re_true: [-0.2477, -0.2282, -0.2079, -0.1862, -0.1775, -0.1532, -0.1295, -0.1067, -0.098, -0.0756, -0.0542, -0.0492, -0.0305, -0.0117, 0.0058, 0.0217, 0.0174, 0.0355, 0.05, 0.0633, 0.0754, 0.0855, 0.0765, 0.0908, 0.102, 0.1123, 0.1216, 0.13, 0.138, 0.146, 0.1542],
+          re_lts: [-0.2429, -0.2256, -0.2077, -0.1885, -0.1813, -0.1597, -0.1386, -0.1183, -0.111, -0.091, -0.0718, -0.0679, -0.0512, -0.0343, -0.0186, -0.0044, -0.009, 0.0072, 0.0203, 0.0321, 0.0428, 0.0518, 0.0426, 0.0556, 0.0655, 0.0746, 0.0827, 0.0901, 0.0971, 0.1042, 0.1114] },
+        { mode: "airfoil", ratio: 1.25, dt_all: 33.3, dt_core: 1.54, onset_true: 4.811, onset_lts: 5.347, onset_cycle: 5.394,
+          re_true: [-0.241, -0.223, -0.2153, -0.1926, -0.1699, -0.147, -0.1364, -0.1131, -0.0903, -0.0833, -0.0616, -0.0411, -0.0219, -0.0211, -0.0019, 0.0148, 0.0304, 0.0434, 0.0417, 0.055, 0.0681, 0.0802, 0.0913, 0.1015, 0.092, 0.1028, 0.1125, 0.1223, 0.1316, 0.1402, 0.148],
+          re_lts: [-0.2499, -0.235, -0.2295, -0.2106, -0.1917, -0.1725, -0.1645, -0.1449, -0.1257, -0.1207, -0.1023, -0.0849, -0.0686, -0.069, -0.0526, -0.0383, -0.025, -0.014, -0.0166, -0.0052, 0.0059, 0.0162, 0.0255, 0.0341, 0.0245, 0.0337, 0.0419, 0.0502, 0.058, 0.0652, 0.0717] },
+        { mode: "airfoil", ratio: 1.5, dt_all: 33.3, dt_core: 2.19, onset_true: 4.782, onset_lts: 5.964, onset_cycle: 6.353,
+          re_true: [-0.2461, -0.2311, -0.2112, -0.1896, -0.1679, -0.1558, -0.1327, -0.1097, -0.1014, -0.0783, -0.0573, -0.0446, -0.0321, -0.0142, 0.0031, 0.0129, 0.0198, 0.0339, 0.0479, 0.0611, 0.0724, 0.0689, 0.0797, 0.0903, 0.1008, 0.1108, 0.1202, 0.1287, 0.1208, 0.1275, 0.1347],
+          re_lts: [-0.2731, -0.2622, -0.2473, -0.2312, -0.2149, -0.207, -0.1893, -0.1717, -0.1669, -0.1488, -0.1324, -0.1233, -0.1142, -0.1001, -0.0864, -0.0794, -0.0749, -0.0637, -0.0526, -0.0421, -0.0334, -0.0378, -0.0292, -0.0209, -0.0126, -0.0047, 0.0027, 0.0093, 0.0012, 0.0063, 0.012] },
+        { mode: "airfoil", ratio: 2.0, dt_all: 33.3, dt_core: 3.83, onset_true: 4.798, onset_lts: null, onset_cycle: null,
+          re_true: [-0.2416, -0.2317, -0.2134, -0.1922, -0.17, -0.1586, -0.1351, -0.1124, -0.1007, -0.0803, -0.0599, -0.0412, -0.0334, -0.0164, 0.0004, 0.0072, 0.0188, 0.0321, 0.0454, 0.0583, 0.0572, 0.0687, 0.0786, 0.0885, 0.0985, 0.1083, 0.1164, 0.113, 0.1202, 0.1271, 0.134],
+          re_lts: [-0.2961, -0.2918, -0.2809, -0.2679, -0.2541, -0.2493, -0.2343, -0.2197, -0.2144, -0.2011, -0.1876, -0.1754, -0.1722, -0.1607, -0.1493, -0.1464, -0.139, -0.1298, -0.1205, -0.1116, -0.1148, -0.1067, -0.0998, -0.0929, -0.0858, -0.0789, -0.0734, -0.0781, -0.0731, -0.0683, -0.0635] },
+        { mode: "airfoil", ratio: 2.5, dt_all: 33.3, dt_core: 5.9, onset_true: 4.799, onset_lts: null, onset_cycle: null,
+          re_true: [-0.2418, -0.233, -0.2131, -0.192, -0.17, -0.1572, -0.1348, -0.1123, -0.1005, -0.0799, -0.0597, -0.0502, -0.033, -0.0159, 0.0001, 0.0055, 0.0191, 0.0326, 0.0457, 0.048, 0.0587, 0.0689, 0.079, 0.0891, 0.0978, 0.0975, 0.1054, 0.1129, 0.1201, 0.1274, 0.1347],
+          re_lts: [-0.317, -0.315, -0.3048, -0.294, -0.2828, -0.2788, -0.267, -0.255, -0.2515, -0.2403, -0.229, -0.2265, -0.2168, -0.2068, -0.1975, -0.1971, -0.189, -0.1808, -0.1728, -0.1741, -0.1677, -0.1614, -0.155, -0.1486, -0.1433, -0.1461, -0.1411, -0.1364, -0.1319, -0.1272, -0.1225] },
+        { mode: "airfoil", ratio: 3.0, dt_all: 33.3, dt_core: 8.4, onset_true: 4.853, onset_lts: null, onset_cycle: null,
+          re_true: [-0.2486, -0.2308, -0.2111, -0.1901, -0.1774, -0.1554, -0.1327, -0.1195, -0.0989, -0.0779, -0.0666, -0.049, -0.0311, -0.0147, -0.0076, 0.0068, 0.0209, 0.0325, 0.0377, 0.049, 0.0598, 0.0705, 0.0771, 0.0814, 0.0901, 0.0982, 0.106, 0.1139, 0.1218, 0.1222, 0.1272],
+          re_lts: [-0.3355, -0.328, -0.3196, -0.3107, -0.3085, -0.2991, -0.2893, -0.2868, -0.2779, -0.2683, -0.2664, -0.2586, -0.2501, -0.2424, -0.2421, -0.235, -0.2278, -0.2225, -0.2225, -0.2166, -0.2108, -0.2049, -0.2027, -0.2022, -0.1974, -0.1929, -0.1885, -0.1839, -0.1793, -0.1816, -0.1793] },
+        { mode: "bad_stretch", ratio: 1.0, dt_all: 27.0, dt_core: 7.49, onset_true: 4.796, onset_lts: 3.803, onset_cycle: 3.805,
+          re_true: [-0.241, -0.2239, -0.2067, -0.1888, -0.1689, -0.1456, -0.131, -0.1079, -0.0868, -0.0773, -0.0561, -0.037, -0.0321, -0.0185, 0.0008, 0.0162, 0.031, 0.0253, 0.0351, 0.0518, 0.0636, 0.0754, 0.087, 0.0969, 0.0799, 0.086, 0.0987, 0.1077, 0.116, 0.1245, 0.1325],
+          re_lts: [-0.0703, -0.0542, -0.0372, -0.0195, -0.0007, 0.0199, 0.036, 0.0558, 0.0742, 0.0867, 0.1042, 0.1201, 0.1289, 0.1412, 0.1559, 0.1684, 0.1802, 0.1817, 0.1904, 0.2023, 0.2115, 0.2205, 0.2292, 0.2369, 0.231, 0.2365, 0.2452, 0.2519, 0.2582, 0.2644, 0.2703] }
       ]
     };
+    const UNIFORM_IDX = 6, HARSH_IDX = 13;
 
     // =========================================================================
     // REAL 1D TRANSONIC SBLI FINITE-VOLUME PDE ENGINE (JS port of Python solver)
     // =========================================================================
     const RK_ALPHAS = [0.25, 1.0 / 6.0, 0.375, 0.5, 1.0];
 
-    function makeGrid(n, mode) {
+    // mode "airfoil": far-field stretching is fixed; ratio grades the core x in [0.30, 0.70]
+    //   (ratio = cell size at the trailing-edge end / cell size at the shock end).
+    // mode "bad_stretch": sinh clustering at x = 0.5 over the whole domain (ratio unused).
+    function makeGrid(n, mode, ratio) {
       const xf = new Float64Array(n + 1);
       if (mode === "airfoil") {
         const n_ff = n >> 2;
@@ -456,7 +512,11 @@ html, body {
           s_ff[i] = 0.30 * (0.28 * t + 0.72 * Math.pow(t, 2.6));
         }
         for (let i = 0; i < n_ff; i++) xf[i] = 0.30 - s_ff[n_ff - i];
-        for (let i = 0; i <= n_mid; i++) xf[n_ff + i] = 0.30 + 0.40 * (i / n_mid);
+        for (let i = 0; i <= n_mid; i++) {
+          const t = i / n_mid;
+          const s = Math.abs(ratio - 1.0) > 1e-9 ? (Math.pow(ratio, t) - 1.0) / (ratio - 1.0) : t;
+          xf[n_ff + i] = 0.30 + 0.40 * s;
+        }
         for (let i = 1; i <= n_ff; i++) xf[n_ff + n_mid + i] = 0.70 + s_ff[i];
       } else {
         const sh = Math.sinh(2.6);
@@ -716,6 +776,46 @@ html, body {
       return x;
     }
 
+    // One fully coupled implicit step: (I/dt - J(W)) dW = R(W), with J rebuilt at the current state.
+    // Unknowns are interleaved by cell so the matrix is banded and solveDense skips the zeros.
+    // Returns max|R| before the step, or NaN if the solve failed.
+    function coupledImplicitStep(W, alpha, m, cfl) {
+      const n = m.n, N = 3 * n, eps = 1e-6;
+      const r0 = new Float64Array(N), rp = new Float64Array(N);
+      computeResidual(W, alpha, m, r0);
+      const dt = computeLocalDt(W, m, cfl);
+      const A = new Float64Array(N * N), rhs = new Float64Array(N);
+      const Wp = new Float64Array(W);
+      // The stencil reaches 2 cells each way, so every 5th cell can be perturbed at once.
+      for (let f = 0; f < 3; f++) {
+        for (let color = 0; color < 5; color++) {
+          for (let j = color; j < n; j += 5) Wp[f * n + j] += eps;
+          computeResidual(Wp, alpha, m, rp);
+          for (let j = color; j < n; j += 5) {
+            Wp[f * n + j] = W[f * n + j];
+            for (let i = Math.max(0, j - 2); i <= Math.min(n - 1, j + 2); i++) {
+              for (let g = 0; g < 3; g++) {
+                A[(3 * i + g) * N + 3 * j + f] = -(rp[g * n + i] - r0[g * n + i]) / eps;
+              }
+            }
+          }
+        }
+      }
+      let maxR = 0;
+      for (let i = 0; i < n; i++) {
+        for (let g = 0; g < 3; g++) {
+          const k = 3 * i + g;
+          A[k * N + k] += 1.0 / dt[i];
+          rhs[k] = r0[g * n + i];
+          maxR = Math.max(maxR, Math.abs(rhs[k]));
+        }
+      }
+      const dW = solveDense(A, rhs, N);
+      if (!dW) return NaN;
+      for (let i = 0; i < n; i++) for (let g = 0; g < 3; g++) W[g * n + i] += dW[3 * i + g];
+      return maxR;
+    }
+
     function liftProxy(W, m) {
       let s = 0;
       for (let i = 0; i < m.n; i++) s += W[i] * m.dx[i];
@@ -734,9 +834,14 @@ html, body {
     // =========================================================================
     // LIVE SIMULATION CONTROLLER
     // =========================================================================
+    const ALPHA_BASE = 3.4;   // converged starting point for every run
+    const MAX_TICKS = 260;
+    const CFL_START = 4.0, CFL_MAX = 50.0;  // ramp shared by both implicit solvers
+
     let sim = {
       alpha: 5.0,
-      gridMode: "airfoil",
+      gridIdx: UNIFORM_IDX,
+      baseIdx: null,
       paused: false,
       mf: null,
       mc: null,
@@ -744,34 +849,48 @@ html, body {
       W_ta: null,
       W_mg: null,
       W_imp: null,
+      W_cpl: null,
       J_blocks: null,
-      cfl_imp: 5.0,
+      cfl_imp: CFL_START,
+      cfl_cpl: CFL_START,
+      cplResNorm: 0,
+      cplDiverged: false,
+      cplDivIter: null,
       impDiverged: false,
       impDivIter: null,
       impResNorm: 0,
       tickCount: 0,
       histTA: [],
       histMG: [],
-      histIMP: []
+      histIMP: [],
+      histCPL: []
     };
 
-    function initSimulation(keepGridBase) {
-      if (!keepGridBase || !sim.mf || sim.mf.mode !== sim.gridMode) {
-        sim.mf = makeGrid(64, sim.gridMode);
-        sim.mc = makeGrid(32, sim.gridMode);
-        // Converge a clean steady shock at alpha = 4.0 to serve as continuation start (just like Singh Section 3!)
+    function initSimulation() {
+      if (sim.baseIdx !== sim.gridIdx) {
+        const g = EIG_DATA.grids[sim.gridIdx];
+        sim.mf = makeGrid(64, g.mode, g.ratio);
+        sim.mc = makeGrid(32, g.mode, g.ratio);
+        // Start every run from a converged steady shock well below onset (as in Singh, Section 3).
         const n = sim.mf.n;
         const W0 = new Float64Array(3 * n);
         for (let i = 0; i < n; i++) W0[i] = 0.75 * Math.tanh((0.44 - sim.mf.xc[i]) / 0.05);
-        for (let k = 0; k < 600; k++) fasMgCycle(W0, 4.0, sim.mf, sim.mc);
+        for (let k = 0; k < 400; k++) fasMgCycle(W0, ALPHA_BASE, sim.mf, sim.mc);
+        for (let k = 0; k < 8; k++) coupledImplicitStep(W0, ALPHA_BASE, sim.mf, 1e9); // Newton polish
         sim.W_base = W0;
-        sim.J_blocks = buildDecoupledBlocks(W0, 4.0, sim.mf);
+        sim.J_blocks = buildDecoupledBlocks(W0, ALPHA_BASE, sim.mf);
+        sim.baseIdx = sim.gridIdx;
       }
 
       sim.W_ta = new Float64Array(sim.W_base);
       sim.W_mg = new Float64Array(sim.W_base);
       sim.W_imp = new Float64Array(sim.W_base);
-      sim.cfl_imp = 4.0;
+      sim.W_cpl = new Float64Array(sim.W_base);
+      sim.cfl_imp = CFL_START;
+      sim.cfl_cpl = CFL_START;
+      sim.cplResNorm = 0;
+      sim.cplDiverged = false;
+      sim.cplDivIter = null;
       sim.impDiverged = false;
       sim.impDivIter = null;
       sim.impResNorm = 0;
@@ -779,12 +898,13 @@ html, body {
       sim.histTA = [liftProxy(sim.W_ta, sim.mf)];
       sim.histMG = [liftProxy(sim.W_mg, sim.mf)];
       sim.histIMP = [liftProxy(sim.W_imp, sim.mf)];
+      sim.histCPL = [liftProxy(sim.W_cpl, sim.mf)];
       updateReadouts();
       drawAll();
     }
 
     function advanceSim() {
-      if (sim.paused || sim.tickCount >= 260) return;
+      if (sim.paused || sim.tickCount >= MAX_TICKS) return;
       const mf = sim.mf, mc = sim.mc, n = mf.n, a = sim.alpha;
 
       // 1. Time-accurate unsteady: 14 global min-dt RK5 steps per tick (still much slower than MG!)
@@ -836,7 +956,7 @@ html, body {
             }
             for (let i = 0; i < n; i++) sim.W_imp[blk * n + i] += dW[i];
           }
-          sim.cfl_imp = Math.min(50.0, sim.cfl_imp * 1.05);
+          sim.cfl_imp = Math.min(CFL_MAX, sim.cfl_imp * 1.05);
           const clI = liftProxy(sim.W_imp, mf);
           if (!Number.isFinite(clI) || Math.abs(clI) > 10) {
             sim.impDiverged = true;
@@ -844,6 +964,20 @@ html, body {
           } else {
             sim.histIMP.push(clI);
           }
+        }
+      }
+
+      // 4. Coupled Large-CFL Implicit Steady Solver (1 iteration per tick, same CFL ramp as solver 3)
+      if (!sim.cplDiverged) {
+        sim.cplResNorm = coupledImplicitStep(sim.W_cpl, a, mf, sim.cfl_cpl);
+        let maxW = 0;
+        for (const w of sim.W_cpl) maxW = Math.max(maxW, Math.abs(w)); // NaN propagates
+        if (!(maxW <= 18.0) || !Number.isFinite(sim.cplResNorm)) {
+          sim.cplDiverged = true;
+          sim.cplDivIter = sim.tickCount;
+        } else {
+          sim.cfl_cpl = Math.min(CFL_MAX, sim.cfl_cpl * 1.05);
+          sim.histCPL.push(liftProxy(sim.W_cpl, mf));
         }
       }
 
@@ -1004,13 +1138,14 @@ html, body {
       const C = themeColors();
       ctx.clearRect(0, 0, w, h);
 
-      const rows = EIG_DATA[sim.gridMode];
+      const g = EIG_DATA.grids[sim.gridIdx];
+      const alphas = EIG_DATA.alphas;
       const pad = { l: 48, r: 16, t: 18, b: 34 };
       const pw = w - pad.l - pad.r;
       const ph = h - pad.t - pad.b;
 
-      const aMin = 4.0, aMax = 5.2;
-      const yMin = -0.16, yMax = 0.22;
+      const aMin = alphas[0], aMax = alphas[alphas.length - 1];
+      const yMin = -0.36, yMax = 0.29;
       const xOf = a => pad.l + ((a - aMin) / (aMax - aMin)) * pw;
       const yOf = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
 
@@ -1046,8 +1181,8 @@ html, body {
       ctx.strokeStyle = C.c1;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      rows.forEach((r, idx) => {
-        const px = xOf(r.alpha), py = yOf(r.re_true);
+      g.re_true.forEach((v, idx) => {
+        const px = xOf(alphas[idx]), py = yOf(v);
         if (idx === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       });
@@ -1058,12 +1193,21 @@ html, body {
       ctx.lineWidth = 2.4;
       ctx.setLineDash([6, 3]);
       ctx.beginPath();
-      rows.forEach((r, idx) => {
-        const px = xOf(r.alpha), py = yOf(r.re_lts);
+      g.re_lts.forEach((v, idx) => {
+        const px = xOf(alphas[idx]), py = yOf(v);
         if (idx === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       });
       ctx.stroke();
+      ctx.setLineDash([]);
+      // Mark where each curve crosses zero (onset)
+      for (const [a0, color] of [[g.onset_true, C.c1], [g.onset_lts, C.c2]]) {
+        if (a0 === null) continue;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(xOf(a0), yOf(0), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
 
       // Axes & labels
@@ -1079,11 +1223,11 @@ html, body {
       ctx.font = "12px ui-monospace, monospace";
       ctx.fillStyle = C.muted;
       ctx.textAlign = "right";
-      for (const y of [-0.10, 0.0, 0.10, 0.20]) {
+      for (const y of [-0.3, -0.2, -0.1, 0.0, 0.1, 0.2]) {
         ctx.fillText(y.toFixed(2), pad.l - 6, yOf(y) + 4);
       }
       ctx.textAlign = "center";
-      for (const a of [4.0, 4.4, 4.8, 5.2]) {
+      for (const a of [3.5, 4.0, 4.5, 5.0, 5.5, 6.0]) {
         ctx.fillText(a.toFixed(1), xOf(a), pad.t + ph + 16);
       }
       ctx.fillStyle = C.fg;
@@ -1098,10 +1242,14 @@ html, body {
       ctx.restore();
 
       const tk = document.getElementById("eig-takeaway");
-      if (sim.gridMode === "airfoil") {
-        tk.textContent = "Smooth Airfoil C-Grid (dt ratio = 33.3x): True onset = 4.83 deg vs LTS onset = 4.86 deg (shift = +0.034 deg!). Because dt is smooth across the shock-to-TE wavemaker, LTS acts nearly like a scalar on the unstable mode.";
+      const spread = "The local time step varies " + g.dt_core.toFixed(1) + "x between shock and trailing edge (" + g.dt_all.toFixed(0) + "x over the whole grid). ";
+      if (sim.gridIdx === UNIFORM_IDX) {
+        tk.textContent = spread + "Equal cells there mean local time stepping barely changes onset. That is built into this grid, so move the stretching slider to test it.";
+      } else if (g.onset_lts === null) {
+        tk.textContent = spread + "Local time stepping hides the instability across the whole range shown.";
       } else {
-        tk.textContent = "Harsh Stretch Inside Wavemaker (dt ratio = 27.0x): True onset = 4.80 deg vs LTS onset < 4.00 deg (shift > 1.0 deg!). When cell sizes vary steeply across the shock-TE feedback path, LTS distorts the bifurcation threshold!";
+        const shift = g.onset_lts - g.onset_true;
+        tk.textContent = spread + "Local time stepping moves onset " + Math.abs(shift).toFixed(2) + " deg " + (shift < 0 ? "too early." : "too late.");
       }
     }
 
@@ -1125,7 +1273,7 @@ html, body {
       lo = mid - 0.5 * span;
       hi = mid + 0.5 * span;
 
-      const maxX = 260;
+      const maxX = MAX_TICKS;
       const xOf = k => pad.l + (k / maxX) * pw;
       const yOf = v => pad.t + ph - ((v - lo) / (hi - lo)) * ph;
 
@@ -1142,12 +1290,12 @@ html, body {
       }
       ctx.restore();
 
-      const drawTrace = (arr, color, lw, dashed) => {
+      const drawTrace = (arr, color, lw, dash) => {
         if (arr.length < 2) return;
         ctx.save();
         ctx.strokeStyle = color;
         ctx.lineWidth = lw;
-        if (dashed) ctx.setLineDash([5, 3]);
+        ctx.setLineDash(dash);
         ctx.beginPath();
         for (let i = 0; i < arr.length; i++) {
           const px = xOf(i);
@@ -1159,9 +1307,10 @@ html, body {
         ctx.restore();
       };
 
-      drawTrace(sim.histTA, C.c1, 1.8, false);
-      drawTrace(sim.histIMP, C.error, 1.8, true);
-      drawTrace(sim.histMG, C.c2, 2.2, false);
+      drawTrace(sim.histTA, C.c1, 1.8, []);
+      drawTrace(sim.histIMP, C.error, 1.8, [5, 3]);
+      drawTrace(sim.histCPL, C.c4, 2.2, [2, 3]);
+      drawTrace(sim.histMG, C.c2, 2.2, []);
 
       // Mark divergence point if implicit solver blew up
       if (sim.impDiverged && sim.impDivIter !== null) {
@@ -1175,7 +1324,7 @@ html, body {
         ctx.stroke();
         ctx.fillStyle = C.error;
         ctx.font = "600 12px ui-monospace, monospace";
-        ctx.fillText("IMPLICIT DIVERGED (iter " + sim.impDivIter + ")", Math.min(pad.l + pw - 210, dx + 6), pad.t + 16);
+        ctx.fillText("DECOUPLED DIVERGED (iter " + sim.impDivIter + ")", Math.min(pad.l + pw - 210, dx + 6), pad.t + 16);
         ctx.restore();
       }
 
@@ -1216,6 +1365,14 @@ html, body {
       return mx - mn;
     }
 
+    // Compare the last two 45-tick windows: is the lift swing gone, shrinking or holding?
+    function verdict(arr) {
+      if (arr.length < 120) return "RUNNING";
+      const now = ampTail(arr, 45), before = ampTail(arr.slice(0, -45), 45);
+      if (now < 5e-4) return "CONVERGED";
+      return now < 0.97 * before ? "DAMPING" : "OSCILLATING";
+    }
+
     function updateReadouts() {
       document.getElementById("alpha-readout").textContent = sim.alpha.toFixed(1) + " deg";
       document.getElementById("alpha-slider").value = sim.alpha.toFixed(1);
@@ -1225,28 +1382,57 @@ html, body {
       document.getElementById("stat-ta-info").textContent = `Global steps: ${sim.tickCount * 14} | dCl: ${dTA.toFixed(4)}`;
       document.getElementById("stat-mg-info").textContent = `MG cycles: ${sim.tickCount * 3} | dCl: ${dMG.toFixed(4)}`;
 
-      const mgBadge = document.getElementById("stat-mg-badge");
-      if (sim.tickCount > 40 && dMG > 0.008) {
-        mgBadge.textContent = "BOUNDED BUFFET";
-        mgBadge.style.color = "var(--warning)";
-        mgBadge.style.borderColor = "var(--warning)";
-      } else {
-        mgBadge.textContent = "BOUNDED / DAMPING";
-        mgBadge.style.color = "var(--success)";
-        mgBadge.style.borderColor = "var(--success)";
-      }
+      const done = sim.tickCount >= MAX_TICKS;
+      setBadge("stat-ta-badge", done ? "TOO SLOW" : "RUNNING");
+      setBadge("stat-mg-badge", verdict(sim.histMG));
+      setBadge("stat-imp-badge", sim.impDiverged ? "DIVERGED" : verdict(sim.histIMP));
+      setBadge("stat-cpl-badge", sim.cplDiverged ? "DIVERGED" : verdict(sim.histCPL));
+      const impInfo = (diverged, iter, cfl, res) => diverged
+        ? `Blew up at iter ${iter} (CFL=${cfl.toFixed(0)})`
+        : `Iter: ${sim.tickCount} | CFL: ${cfl.toFixed(0)} | |R|: ${res.toExponential(1)}`;
+      document.getElementById("stat-imp-info").textContent = impInfo(sim.impDiverged, sim.impDivIter, sim.cfl_imp, sim.impResNorm);
+      document.getElementById("stat-cpl-info").textContent = impInfo(sim.cplDiverged, sim.cplDivIter, sim.cfl_cpl, sim.cplResNorm);
 
-      const impBadge = document.getElementById("stat-imp-badge");
-      if (sim.impDiverged) {
-        impBadge.textContent = "DIVERGED!";
-        impBadge.style.color = "var(--error)";
-        impBadge.style.borderColor = "var(--error)";
-        document.getElementById("stat-imp-info").textContent = `Blew up at iter ${sim.impDivIter} (CFL=${sim.cfl_imp.toFixed(0)})`;
-      } else {
-        impBadge.textContent = "CFL=" + sim.cfl_imp.toFixed(0);
-        impBadge.style.color = "var(--muted-foreground)";
-        impBadge.style.borderColor = "var(--border)";
-        document.getElementById("stat-imp-info").textContent = `Iter: ${sim.tickCount} | |R|_inf: ${sim.impResNorm.toExponential(1)}`;
+      const g = EIG_DATA.grids[sim.gridIdx];
+      const unstable = sim.alpha >= g.onset_true;
+      document.getElementById("truth-line").textContent =
+        `At ${sim.alpha.toFixed(1)} deg the correct answer is ${unstable ? "buffet" : "steady flow"}: true onset on this grid is ${fmtOnset(g.onset_true)}. ` +
+        (g.onset_cycle === null ? "Singh's scheme should stay steady up to at least 6.4 deg" : `Singh's scheme should start oscillating at ${fmtOnset(g.onset_cycle)}`) +
+        (unstable !== (g.onset_cycle !== null && sim.alpha >= g.onset_cycle) ? ", so here it gets the answer wrong." : ".");
+      document.getElementById("ratio-readout").textContent = gridLabel(g);
+    }
+
+    function fmtOnset(a) { return a === null ? "above 6.4 deg" : a.toFixed(2) + " deg"; }
+
+    function gridLabel(g) {
+      if (g.mode !== "airfoil") return "clustered mid-chord";
+      if (g.ratio === 1) return "uniform";
+      const f = g.ratio > 1 ? g.ratio : 1 / g.ratio;
+      return parseFloat(f.toFixed(2)) + "x larger at " + (g.ratio > 1 ? "trailing edge" : "shock");
+    }
+
+    const BADGE_COLORS = { CONVERGED: "--success", DAMPING: "--success", OSCILLATING: "--warning", DIVERGED: "--error" };
+    function setBadge(id, text) {
+      const el = document.getElementById(id), v = BADGE_COLORS[text];
+      el.textContent = text;
+      el.style.color = v ? `var(${v})` : "var(--muted-foreground)";
+      el.style.borderColor = v ? `var(${v})` : "var(--border)";
+    }
+
+    // The onset table in Tab 2 is built from the same data as the plot.
+    function fillOnsetTable() {
+      const body = document.getElementById("onset-table");
+      for (const g of EIG_DATA.grids) {
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-[var(--card-border)]" + (g.mode === "airfoil" && g.ratio === 1 ? " font-semibold" : "");
+        const label = gridLabel(g);
+        for (const t of [label[0].toUpperCase() + label.slice(1), g.dt_core.toFixed(1) + "x", fmtOnset(g.onset_true), fmtOnset(g.onset_lts), fmtOnset(g.onset_cycle)]) {
+          const td = document.createElement("td");
+          td.className = "py-1.5 pr-3";
+          td.textContent = t;
+          tr.appendChild(td);
+        }
+        body.appendChild(tr);
       }
     }
 
@@ -1263,42 +1449,39 @@ html, body {
       btn.addEventListener("click", () => {
         sim.alpha = parseFloat(btn.dataset.alpha);
         document.querySelectorAll("[data-alpha]").forEach(b => b.classList.toggle("active", b === btn));
-        initSimulation(true);
+        initSimulation();
       });
     });
 
     document.getElementById("alpha-slider").addEventListener("input", e => {
       sim.alpha = parseFloat(e.target.value);
       document.querySelectorAll("[data-alpha]").forEach(b => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.alpha) - sim.alpha) < 0.01));
-      initSimulation(true);
+      initSimulation();
     });
 
     document.getElementById("btn-step").addEventListener("click", () => {
-      sim.alpha = Math.min(5.4, Math.round((sim.alpha + 0.1) * 10) / 10);
+      sim.alpha = Math.min(6.4, Math.round((sim.alpha + 0.1) * 10) / 10);
       document.querySelectorAll("[data-alpha]").forEach(b => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.alpha) - sim.alpha) < 0.01));
-      initSimulation(true);
+      initSimulation();
     });
 
-    document.getElementById("btn-reset").addEventListener("click", () => initSimulation(true));
+    document.getElementById("btn-reset").addEventListener("click", () => initSimulation());
 
     document.getElementById("btn-pause").addEventListener("click", e => {
       sim.paused = !sim.paused;
       e.target.textContent = sim.paused ? "Resume" : "Pause";
     });
 
-    document.getElementById("grid-airfoil").addEventListener("click", () => {
-      sim.gridMode = "airfoil";
-      document.getElementById("grid-airfoil").classList.add("active");
-      document.getElementById("grid-bad").classList.remove("active");
-      initSimulation(false);
-    });
-
-    document.getElementById("grid-bad").addEventListener("click", () => {
-      sim.gridMode = "bad_stretch";
-      document.getElementById("grid-bad").classList.add("active");
-      document.getElementById("grid-airfoil").classList.remove("active");
-      initSimulation(false);
-    });
+    function setGrid(idx) {
+      sim.gridIdx = idx;
+      if (idx !== HARSH_IDX) document.getElementById("ratio-slider").value = idx;
+      document.getElementById("grid-uniform").classList.toggle("active", idx === UNIFORM_IDX);
+      document.getElementById("grid-harsh").classList.toggle("active", idx === HARSH_IDX);
+      initSimulation();
+    }
+    document.getElementById("ratio-slider").addEventListener("input", e => setGrid(parseInt(e.target.value, 10)));
+    document.getElementById("grid-uniform").addEventListener("click", () => setGrid(UNIFORM_IDX));
+    document.getElementById("grid-harsh").addEventListener("click", () => setGrid(HARSH_IDX));
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1313,7 +1496,7 @@ html, body {
     function loop(now) {
       if (now - lastStep > 40) {
         lastStep = now;
-        if (!sim.paused && sim.tickCount < 260) {
+        if (!sim.paused && sim.tickCount < MAX_TICKS) {
           advanceSim();
           drawAll();
         }
@@ -1324,7 +1507,8 @@ html, body {
     window.addEventListener("resize", drawAll);
     window.addEventListener("themechange", drawAll);
 
-    initSimulation(false);
+    fillOnsetTable();
+    initSimulation();
     requestAnimationFrame(loop);
   </script>
 </body>

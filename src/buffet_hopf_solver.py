@@ -10,27 +10,49 @@ Solves a coupled 3-field finite-volume PDE on a stretched 1D grid x in [0, 1]:
           convected downstream toward the trailing edge.
   q(x,t): upstream-propagating acoustic feedback wave (Lee 1990) altering shock position.
 
-Compares 3 solvers on the EXACT SAME spatial discretization R(W; alpha):
-  1. Time-Accurate Unsteady: Global min dt + 5-stage RK.
-  2. J. P. Singh (2001) Accelerated Steady: 5-stage RK (alpha = 1/4, 1/6, 3/8, 1/2, 1)
-     + Local Time Stepping (LTS) + Implicit Residual Smoothing (IRS) + 2-level FAS Multigrid.
-  3. Typical Aggressive Implicit Steady: Decoupled approximate LHS Jacobian + CFL ramping.
+This script computes the linear-stability tables shown in docs/buffet-hopf-lab.html. For the steady
+state W* at each alpha it asks when a small disturbance starts to grow under:
+  - the true dynamics                dW/dt = R(W)            (eigenvalues of J)
+  - local time stepping (LTS)        dW/dtau = P R(W)        (eigenvalues of P J)
+  - the full accelerated cycle       RK5 + LTS + IRS + 2-level FAS multigrid (spectral radius)
+  - a fully coupled implicit step    (I - dt P J)^-1         (spectral radius, by CFL)
+The time-marching comparison, including the decoupled implicit solver, runs in the browser lab.
 
-Also compares two grid stretchings (smooth airfoil C-grid vs poorly stretched wavemaker)
-to show why local time stepping preserves the Hopf onset on a quality C-grid (+0.034 deg shift
-despite 33x dt ratio) yet shifts it by >1 deg if stretching cuts across the wavemaker!
+What the tables show, for this 1D model only:
+  - With uniform cells between the shock and the trailing edge, LTS moves onset by only +0.034 deg.
+    P is constant there by construction, so this is a baseline and not evidence about other grids.
+  - Stretching the cells inside that region moves the LTS onset by a degree or more, in either
+    direction, while the true onset stays near 4.8 deg.
+  - A coupled implicit solver at large CFL damps the growing mode and converges to the steady
+    state past onset, so it does not see buffet at all.
 """
 
 import json
+import os
+from concurrent.futures import ProcessPoolExecutor
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # one thread per worker process
+
 import numpy as np
 from scipy.linalg import eigvals, solve_banded
 
 
-def make_grid(n=64, mode="airfoil"):
+ALPHAS = np.round(np.arange(3.4, 6.41, 0.1), 1)
+# Cell size at the trailing-edge end of the core divided by cell size at the shock end.
+RATIOS = (1 / 3, 1 / 2.5, 1 / 2, 1 / 1.5, 1 / 1.25, 1 / 1.1, 1.0, 1.1, 1.25, 1.5, 2.0, 2.5, 3.0)
+IMPLICIT_CFLS = (1.3, 2.0, 3.0, 4.0, 6.0, 10.0, 20.0, 50.0)
+
+
+def make_grid(n=64, mode="airfoil", ratio=1.0):
+    """mode="airfoil": far-field stretching is fixed; `ratio` grades the core x in [0.30, 0.70].
+    mode="bad_stretch": sinh clustering at x = 0.5 over the whole domain (`ratio` unused)."""
     if mode == "airfoil":
         n_ff = n // 4
         n_mid = n - 2 * n_ff
-        x_mid = np.linspace(0.30, 0.70, n_mid + 1)
+        x_mid = np.linspace(0.0, 1.0, n_mid + 1)
+        if abs(ratio - 1.0) > 1e-9:
+            x_mid = (ratio ** x_mid - 1.0) / (ratio - 1.0)
+        x_mid = 0.30 + 0.40 * x_mid
         t = np.linspace(0.0, 1.0, n_ff + 1)
         s_ff = 0.30 * (0.28 * t + 0.72 * (t ** 2.6))
         x_left = 0.30 - s_ff[::-1]
@@ -45,8 +67,8 @@ def make_grid(n=64, mode="airfoil"):
     return xc, dx, xf
 
 
-def make_model(n=64, mode="airfoil"):
-    xc, dx, xf = make_grid(n=n, mode=mode)
+def make_model(n=64, mode="airfoil", ratio=1.0):
+    xc, dx, xf = make_grid(n=n, mode=mode, ratio=ratio)
     return {
         "n": n,
         "mode": mode,
@@ -264,40 +286,107 @@ def shock_pos(u, xc):
     return float(xc[i] + (u[i] / (u[i] - u[i + 1] + 1e-12)) * (xc[i + 1] - xc[i]))
 
 
-def run_eigen_table(mode):
-    m = make_model(n=64, mode=mode)
+def steady_branch(m, alphas):
+    """Steady states W*(alpha) by Newton continuation; valid whether or not W* is stable."""
     n = m["n"]
-    xc = m["xc"]
-    W = np.concatenate([0.75 * np.tanh((0.46 - xc) / 0.05), np.zeros(n), np.zeros(n)])
+    W = np.concatenate([0.75 * np.tanh((0.46 - m["xc"]) / 0.05), np.zeros(n), np.zeros(n)])
     for _ in range(700):
-        W = rk5_step(W, 3.8, m, local_dt(W, m, cfl=1.2), eps_irs=0.4)
+        W = rk5_step(W, alphas[0], m, local_dt(W, m, cfl=1.2), eps_irs=0.4)
+    states = []
+    for a in alphas:
+        W, ok = find_steady_newton(W, a, m)
+        if not ok:
+            raise RuntimeError(f"Newton failed at alpha={a} on grid {m['mode']}")
+        states.append(W)
+    return states
 
-    rows = []
-    W_prev = W
-    for a in np.linspace(4.0, 5.2, 13):
-        W_star, _ = find_steady_newton(W_prev, a, m)
-        W_prev = W_star
-        J = compute_jacobian(W_star, a, m)
-        dt_vec = local_dt(W_star, m, cfl=1.3)
-        P_norm = dt_vec / np.median(dt_vec)
-        ev = eigvals(J)
-        ev_p = eigvals(np.diag(P_norm) @ J)
-        lam = ev[np.argmax(ev.real)]
-        lam_p = ev_p[np.argmax(ev_p.real)]
-        rows.append({
-            "alpha": round(float(a), 2),
-            "x_sh": round(shock_pos(W_star[:n], xc), 4),
-            "re_true": round(float(lam.real), 4),
-            "im_true": round(float(abs(lam.imag)), 3),
-            "re_lts": round(float(lam_p.real), 4),
-            "im_lts": round(float(abs(lam_p.imag)), 3),
-            "dt_ratio": round(float(dt_vec.max() / dt_vec.min()), 1),
-        })
-    return rows
+
+def onset(alphas, growth):
+    """First upward zero crossing, linearly interpolated. None if outside the range."""
+    for k in range(len(alphas) - 1):
+        if growth[k] < 0.0 <= growth[k + 1]:
+            f = growth[k] / (growth[k] - growth[k + 1])
+            return round(float(alphas[k] + f * (alphas[k + 1] - alphas[k])), 3)
+    return None
+
+
+def cycle_growth(W, a, m, mc, eps=1e-6):
+    """Spectral radius minus 1 of one full multigrid cycle linearized about W."""
+    def cycle(X):
+        return fas_mg_cycle(X, a, m, mc, local_dt(X, m, cfl=1.6))
+
+    base = cycle(W)
+    G = np.empty((len(W), len(W)))
+    for k in range(len(W)):
+        Wp = W.copy()
+        Wp[k] += eps
+        G[:, k] = (cycle(Wp) - base) / eps
+    return float(np.abs(eigvals(G)).max() - 1.0)
+
+
+def full_cycle_onset(states, m, mc):
+    """Bisect the alpha table for the full-cycle onset (each evaluation is expensive)."""
+    lo, hi = 0, len(ALPHAS) - 1
+    g_lo, g_hi = (cycle_growth(states[k], ALPHAS[k], m, mc) for k in (lo, hi))
+    if g_lo >= 0.0 or g_hi < 0.0:
+        return None
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        g = cycle_growth(states[mid], ALPHAS[mid], m, mc)
+        if g < 0.0:
+            lo, g_lo = mid, g
+        else:
+            hi, g_hi = mid, g
+    return onset(ALPHAS[[lo, hi]], [g_lo, g_hi])
+
+
+def grid_table(spec):
+    mode, ratio = spec
+    m = make_model(64, mode, ratio)
+    mc = make_model(32, mode, ratio)
+    n = m["n"]
+    core = (m["xc"] > 0.30) & (m["xc"] < 0.70)
+    states = steady_branch(m, ALPHAS)
+    re_true, re_lts = [], []
+    for a, W in zip(ALPHAS, states):
+        J = compute_jacobian(W, a, m)
+        dt_vec = local_dt(W, m, cfl=1.3)
+        re_true.append(round(float(eigvals(J).real.max()), 4))
+        re_lts.append(round(float(eigvals((dt_vec / np.median(dt_vec))[:, None] * J).real.max()), 4))
+    dt = local_dt(states[int(np.argmin(np.abs(ALPHAS - 4.8)))], m)[:n]
+    return {
+        "mode": mode,
+        "ratio": round(ratio, 4),
+        "dt_all": round(float(dt.max() / dt.min()), 1),
+        "dt_core": round(float(dt[core].max() / dt[core].min()), 2),
+        "onset_true": onset(ALPHAS, re_true),
+        "onset_lts": onset(ALPHAS, re_lts),
+        "onset_cycle": full_cycle_onset(states, m, mc),
+        "re_true": re_true,
+        "re_lts": re_lts,
+    }
+
+
+def implicit_table(alphas=(5.0, 5.4, 6.0)):
+    """Growth per step of the fully coupled implicit solver on the uniform-core grid."""
+    m = make_model(64)
+    states = steady_branch(m, ALPHAS)
+    out = {}
+    for a in alphas:
+        W = states[int(np.argmin(np.abs(ALPHAS - a)))]
+        J = compute_jacobian(W, a, m)
+        dt = local_dt(W, m, cfl=1.0)
+        out[str(a)] = {
+            str(c): round(float(np.abs(eigvals(np.linalg.inv(np.eye(len(W)) - (c * dt)[:, None] * J))).max() - 1.0), 4)
+            for c in IMPLICIT_CFLS
+        }
+    return out
 
 
 if __name__ == "__main__":
-    airfoil_rows = run_eigen_table("airfoil")
-    bad_rows = run_eigen_table("bad_stretch")
-    print("AIRFOIL_EIG =", json.dumps(airfoil_rows))
-    print("BADSTRETCH_EIG =", json.dumps(bad_rows))
+    specs = [("airfoil", r) for r in RATIOS] + [("bad_stretch", 1.0)]
+    with ProcessPoolExecutor() as pool:
+        implicit = pool.submit(implicit_table)
+        grids = list(pool.map(grid_table, specs))
+    print("EIG_DATA =", json.dumps({"alphas": ALPHAS.tolist(), "grids": grids}))
+    print("IMPLICIT_GROWTH =", json.dumps(implicit.result()))
