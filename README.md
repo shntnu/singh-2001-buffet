@@ -32,6 +32,14 @@ Or explicitly:
 uv run --with numpy --with scipy python3 src/buffet_hopf_solver.py
 ```
 
+### Tests
+
+The tests check that the browser lab, the Python solver and the published onset tables agree. They need [Node](https://nodejs.org/) and take about a minute. GitHub Actions runs them on every push.
+
+```bash
+uv run --with numpy --with scipy --with pytest pytest tests
+```
+
 ### Interactive web demos
 
 Open `docs/index.html` directly in a browser, or serve locally:
