@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Singh (2001) - Shock-Induced Buffet Onset</title>
+  <style>
+    :root, :root.light {
+      --bg: #f7f7fa;
+      --surface: #ffffff;
+      --inset: #edeef3;
+      --border: #dfe1e8;
+      --fg: #1a1d26;
+      --muted: #5a6070;
+      --accent: #2563eb;
+      --accent-soft: #eef2ff;
+      color-scheme: light;
+    }
+    :root.dark {
+      --bg: #0e1017;
+      --surface: #161925;
+      --inset: #11131c;
+      --border: #2a2f42;
+      --fg: #e6e8ef;
+      --muted: #9aa3b8;
+      --accent: #60a5fa;
+      --accent-soft: #1e293b;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); font-size: 15px; max-width: 68ch; }
+    .theme-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      background: var(--inset);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .card h2 { font-size: 16px; font-weight: 600; }
+    .card p { font-size: 13.5px; color: var(--muted); }
+    .note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .note strong { color: var(--fg); }
+    .note a { color: var(--accent); text-decoration: none; }
+    .note a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--inset);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--fg);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="kicker">Acta Mechanica 151, 245-253 (2001) | J. P. Singh, NAL Bangalore</div>
+        <h1>Estimation of Shock-Induced Buffet Onset</h1>
+        <p class="subtitle">
+          Interactive visualizers, a live 1D transonic SBLI finite-volume CFD laboratory, and the research session log exploring why an accelerated steady-state RK5 + multigrid solver stayed bounded and matched wind-tunnel buffet onset.
+        </p>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button">Dark</button>
+    </header>
+
+    <section class="grid">
+      <a class="card" href="shock-buffet-explainer.html">
+        <span class="tag">Interactive Explainer</span>
+        <h2>1. Shock-Buffet Visual Guide</h2>
+        <p>
+          Explore the NACA 0012 shock-boundary-layer interaction, click through the paper's Figs. 1-7 test cases (including the 4.7 to 4.8 deg cliff at M = 0.725), and inspect the interactive Fig. 8 buffet onset map.
+        </p>
+      </a>
+
+      <a class="card" href="buffet-hopf-lab.html">
+        <span class="tag">Live PDE Lab</span>
+        <h2>2. 3-Solver Hopf Bifurcation Lab</h2>
+        <p>
+          Run a real 64-cell finite-volume 1D SBLI PDE solver in the browser comparing time-accurate RK5, Singh's RK5 + LTS + IRS + multigrid scheme, and a large-CFL decoupled implicit solver across smooth vs. harshly stretched grids.
+        </p>
+      </a>
+
+      <a class="card" href="session-transcript.html">
+        <span class="tag">Session Log</span>
+        <h2>3. Annotated Research Session</h2>
+        <p>
+          Read the full conversation with rendered equations, literature context (Crouch, Bartels, Giannelis, Lee), and both interactive laboratories embedded inline.
+        </p>
+      </a>
+    </section>
+
+    <section class="note">
+      <strong>Reference:</strong> J. P. Singh, <em>Estimation of shock-induced buffet onset</em>, Acta Mechanica 151(3-4), 245-253 (2001),
+      <a href="https://doi.org/10.1007/BF01246921" target="_blank" rel="noopener noreferrer">doi:10.1007/BF01246921</a>.
+      The standalone Python reference solver lives in <code>src/buffet_hopf_solver.py</code>.
+    </section>
+  </div>
+
+  <script>
+    (function() {
+      var root = document.documentElement;
+      var btn = document.getElementById("theme-toggle");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      function setTheme(dark) {
+        root.classList.toggle("dark", dark);
+        root.classList.toggle("light", !dark);
+        btn.textContent = dark ? "Light" : "Dark";
+      }
+      setTheme(prefersDark);
+      btn.addEventListener("click", function() {
+        setTheme(!root.classList.contains("dark"));
+      });
+    })();
+  </script>
+</body>
+</html>

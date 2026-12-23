@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shock-Induced Buffet Onset - J. P. Singh (2001)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
+  <style>
+    * { box-sizing: border-box; }
+    canvas { display: block; }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .preset-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+<style id="standalone-theme">
+:root, :root.light {
+  --background: #f7f7fa;
+  --content: #ffffff;
+  --card: #ffffff;
+  --sidebar: #f3f4f6;
+  --card-border: #e5e7eb;
+  --border: #d8dce6;
+  --foreground: #1a1d26;
+  --muted-foreground: #5a6070;
+  --placeholder: #8b92a0;
+  --code-foreground: #1e293b;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2ff;
+  --secondary-foreground: #1e3a8a;
+  --accent: #ede9fe;
+  --link: #2563eb;
+  --success: #059669;
+  --warning: #d97706;
+  --error: #dc2626;
+  --chart-1: #2563eb;
+  --chart-2: #059669;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #e11d48;
+  --chart-6: #0d9488;
+  color-scheme: light;
+}
+:root.dark {
+  --background: #0e1017;
+  --content: #151822;
+  --card: #161925;
+  --sidebar: #11131c;
+  --card-border: #262b3d;
+  --border: #2e3448;
+  --foreground: #e6e8ef;
+  --muted-foreground: #9aa3b8;
+  --placeholder: #6b7280;
+  --code-foreground: #cdd6f4;
+  --primary: #60a5fa;
+  --primary-foreground: #0b1120;
+  --secondary: #1e293b;
+  --secondary-foreground: #dbeafe;
+  --accent: #272245;
+  --link: #60a5fa;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --chart-1: #60a5fa;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #fb7185;
+  --chart-6: #2dd4bf;
+  color-scheme: dark;
+}
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+}
+.standalone-topbar {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 10px 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.standalone-topbar a {
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+.standalone-topbar a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.standalone-theme-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+</style>
+<script>
+(function() {
+  var root = document.documentElement;
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  root.classList.toggle("dark", prefersDark);
+  root.classList.toggle("light", !prefersDark);
+  window.__setStandaloneTheme = function(dark) {
+    root.classList.toggle("dark", !!dark);
+    root.classList.toggle("light", !dark);
+    var btn = document.getElementById("standalone-theme-toggle");
+    if (btn) btn.textContent = dark ? "Light" : "Dark";
+    window.dispatchEvent(new Event("themechange"));
+  };
+  document.addEventListener("DOMContentLoaded", function() {
+    var btn = document.getElementById("standalone-theme-toggle");
+    if (!btn) return;
+    btn.textContent = root.classList.contains("dark") ? "Light" : "Dark";
+    btn.addEventListener("click", function() {
+      window.__setStandaloneTheme(!root.classList.contains("dark"));
+    });
+  });
+})();
+</script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="standalone-topbar">
+    <a href="index.html">&larr; All Demos &amp; Session Log</a>
+    <button id="standalone-theme-toggle" class="standalone-theme-btn" type="button">Dark</button>
+  </div>
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+            Acta Mechanica 151, 245-253 (2001) | National Aerospace Laboratories, Bangalore
+          </div>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
+            Estimation of Shock-Induced Buffet Onset
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            By <span class="text-[var(--foreground)] font-medium">J. P. Singh</span> - Interactive guide to transonic shock buffet and the accelerated steady-solver method on the NACA 0012 airfoil.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-mono">
+          <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]">NACA 0012</span>
+          <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]">Re = 10<sup>7</sup></span>
+          <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]">321 x 65 C-grid</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pt-2 border-t border-[var(--card-border)]" role="tablist">
+        <button class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition-colors" role="tab" aria-selected="true" data-tab="lab">
+          1. Live Buffet Lab &amp; Map
+        </button>
+        <button class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition-colors" role="tab" aria-selected="false" data-tab="method">
+          2. The Steady-Solver Trick
+        </button>
+        <button class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium transition-colors" role="tab" aria-selected="false" data-tab="physics">
+          3. Physics &amp; Discussion Guide
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: LIVE BUFFET LAB & INTERACTIVE FIG. 8 -->
+    <section id="tab-lab" class="space-y-4">
+
+      <!-- Control Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">
+            Paper Test Cases (click to jump directly to figures in the paper)
+          </div>
+          <div id="regime-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold font-mono border">
+            STEADY FLOW
+          </div>
+        </div>
+
+        <!-- Paper Preset Buttons -->
+        <div class="flex flex-wrap gap-1.5" id="presets">
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.725" data-a="4.5" data-label="Fig. 1 (Steady)">M 0.725, 4.5 deg</button>
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.725" data-a="4.7" data-label="Fig. 1 (Edge)">M 0.725, 4.7 deg</button>
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.725" data-a="4.8" data-label="Fig. 2 (Onset +0.1 deg!)">M 0.725, 4.8 deg *</button>
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.725" data-a="5.4" data-label="Fig. 3c-d (Strong)">M 0.725, 5.4 deg</button>
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.775" data-a="2.5" data-label="Fig. 4a-b (Steady)">M 0.775, 2.5 deg</button>
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.775" data-a="2.9" data-label="Fig. 6a-b (Onset!)">M 0.775, 2.9 deg *</button>
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.800" data-a="1.4" data-label="Fig. 5a-b (Steady)">M 0.800, 1.4 deg</button>
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.800" data-a="1.6" data-label="Fig. 7a-b (Onset!)">M 0.800, 1.6 deg *</button>
+          <button class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono" data-m="0.800" data-a="2.0" data-label="Fig. 7c-d (Buffet)">M 0.800, 2.0 deg</button>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[var(--card-border)]">
+          <label class="space-y-1 block">
+            <div class="flex justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]">Freestream Mach Number (M<sub>inf</sub>)</span>
+              <span id="mach-val" class="font-mono font-semibold tabular-nums">0.725</span>
+            </div>
+            <input id="mach-slider" type="range" min="0.700" max="0.810" step="0.005" value="0.725" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1 block">
+            <div class="flex justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]">Angle of Attack (alpha)</span>
+              <span id="alpha-val" class="font-mono font-semibold tabular-nums">4.8 deg</span>
+            </div>
+            <input id="alpha-slider" type="range" min="0.5" max="6.5" step="0.1" value="4.8" class="w-full accent-[var(--primary)]" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Main Visual Grid: Airfoil Flow + Buffet Map -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left: Transonic Airfoil Visualizer -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Transonic Flow Over NACA 0012</h2>
+              <p id="flow-caption" class="text-xs text-[var(--muted-foreground)]">
+                Shock wave, supersonic pocket, separation bubble, and feedback loop
+              </p>
+            </div>
+            <button id="toggle-anim" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono hover:opacity-80">
+              Pause
+            </button>
+          </div>
+          <div class="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
+            <canvas id="airfoil-canvas" class="w-full" style="height: 290px;"></canvas>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">Shock Position (x/c)</div>
+              <div id="stat-shock" class="font-mono font-semibold text-sm tabular-nums mt-0.5">0.46</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">Separation State</div>
+              <div id="stat-sep" class="font-mono font-semibold text-sm mt-0.5">Merged</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">Onset Threshold</div>
+              <div id="stat-thresh" class="font-mono font-semibold text-sm tabular-nums mt-0.5">4.8 deg</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Figure 8 Buffet Boundary Map -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col">
+          <div>
+            <h2 class="text-sm font-semibold">Buffet Onset Boundary (Figure 8)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Click anywhere on the chart to test that (M<sub>inf</sub>, alpha) point.
+            </p>
+          </div>
+          <div class="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
+            <canvas id="map-canvas" class="w-full cursor-crosshair" style="height: 290px;"></canvas>
+          </div>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--chart-1);"></span> J. P. Singh (2001)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm opacity-40" style="background: var(--muted-foreground);"></span> McDevitt et al. (1985) Exp. Zone</span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-3);"></span> Bartels / Edwards / ONERA</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom: Pseudo-Time Solver Monitor (Replicating Figs. 1-7) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">Accelerated Steady Solver Monitor (Pseudo-Time History, Figs. 1-7)</h2>
+            <p id="solver-caption" class="text-xs text-[var(--muted-foreground)]">
+              Steady flows damp flat within ~300 work units (20-50 multigrid cycles). Buffet onset refuses to damp even past 2000 work units.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="trace-cl" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono">Lift (Cl)</button>
+            <button id="trace-p" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-mono">Post-Shock Pressure</button>
+          </div>
+        </div>
+        <div class="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
+          <canvas id="history-canvas" class="w-full" style="height: 210px;"></canvas>
+        </div>
+        <div id="paper-note" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: THE STEADY-SOLVER TRICK -->
+    <section id="tab-method" class="hidden space-y-4">
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base font-semibold">The Core Engineering Idea: Why a Steady Solver Catches an Unsteady Phenomenon</h2>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            In 2000, running full time-accurate unsteady Navier-Stokes simulations to map a wing's buffet boundary was prohibitively slow.
+            J. P. Singh tested a bold premise: <span class="text-[var(--foreground)] font-medium">if a flow is fundamentally unsteady, accelerating a steady solver will not make it converge to a steady state.</span>
+            Even though pseudo-time loses physical clock accuracy, the boundary where convergence breaks down into sustained oscillations matches the real buffet onset boundary.
+          </p>
+        </div>
+
+        <!-- Comparison Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+            <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Traditional Approach</div>
+            <h3 class="text-sm font-semibold">Time-Accurate Unsteady CFD</h3>
+            <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4">
+              <li>Uses one tiny global time step across the entire mesh (limited by the smallest boundary-layer cell).</li>
+              <li>Tracks true physical time: gives real oscillation frequency (Hz) and peak unsteady loads.</li>
+              <li>Requires enormous CPU hours per (Mach, alpha) point - painful during preliminary wing design.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--primary)] space-y-2">
+            <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--primary);">J. P. Singh (2001) Approach</div>
+            <h3 class="text-sm font-semibold">Accelerated Steady Navier-Stokes Solver</h3>
+            <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4">
+              <li>Applies <span class="text-[var(--foreground)]">local time stepping</span>, <span class="text-[var(--foreground)]">implicit residual smoothing</span>, and <span class="text-[var(--foreground)]">multigrid</span>.</li>
+              <li>Converges steady flows in just <span class="text-[var(--foreground)] font-mono">20-50</span> multigrid cycles (~300 work units).</li>
+              <li>March alpha up in <span class="text-[var(--foreground)] font-mono">0.1-0.2 deg</span> steps: the moment Cl and post-shock pressure refuse to damp, buffet has begun.</li>
+              <li>Explicit caveat: answers <em>"has buffet started?"</em> cheaply; use time-accurate codes only afterward if you need exact frequencies.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solver Pipeline -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <h2 class="text-base font-semibold">Inside the NAL Navier-Stokes Solver (Section 2)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-mono font-semibold" style="color: var(--chart-1);">1. Spatial Grid</div>
+            <div class="font-medium text-[var(--foreground)]">321 x 65 Algebraic C-Grid</div>
+            <p class="text-[var(--muted-foreground)]">Cell-centered finite volume discretization of 2D compressible Navier-Stokes (density, momentum, total energy).</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-mono font-semibold" style="color: var(--chart-2);">2. Shock Capture &amp; Turbulence</div>
+            <div class="font-medium text-[var(--foreground)]">JST Dissipation + Baldwin-Lomax</div>
+            <p class="text-[var(--muted-foreground)]">Jameson-Schmidt-Turkel scalar artificial dissipation (Martinelli spectral scaling) prevents odd-even oscillations and captures crisp shocks; algebraic Baldwin-Lomax models turbulence.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-mono font-semibold" style="color: var(--chart-3);">3. Time Marching</div>
+            <div class="font-medium text-[var(--foreground)]">5-Stage Runge-Kutta</div>
+            <p class="text-[var(--muted-foreground)]">Stage weights 1/4, 1/6, 3/8, 1/2, 1. For CPU economy, viscous fluxes run only at stage 1, and dissipation blends at stages 1, 3, 5 (beta=0.56, gamma=0.44).</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-mono font-semibold" style="color: var(--chart-4);">4. Acceleration Trio</div>
+            <div class="font-medium text-[var(--foreground)]">LTS + IRS + Multigrid</div>
+            <p class="text-[var(--muted-foreground)]">Local time stepping lets large cells take big steps; implicit residual smoothing expands stability; multigrid sweeps low-frequency error on coarse grids.</p>
+          </div>
+        </div>
+
+        <!-- Proof against numerical instability -->
+        <div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">How he ruled out "just a numerical bug" (Section 3)</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            A skeptical reviewer might ask: <em>"Couldn't those wiggles just be your solver going numerically unstable around a shock?"</em>
+            Singh answered this directly: just 0.1-0.2 degrees below onset, the flow <strong>already has a strong shock</strong> and yet converges to a completely flat, rock-steady solution.
+            Nor is the airfoil fully stalled and shedding trailing-edge vortices. Therefore, the sudden onset of undamped oscillations right at the experimental boundary is a genuine physical signature of shock-induced buffet.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 3: PHYSICS & DISCUSSION GUIDE -->
+    <section id="tab-physics" class="hidden space-y-4">
+
+      <!-- 4-Stage Physical Mechanism -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <h2 class="text-base font-semibold">How Shock Buffet Builds Up (Step-by-Step Physics)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-mono text-[var(--muted-foreground)]">Stage 1</div>
+            <div class="font-semibold text-[var(--foreground)]">Supersonic Pocket &amp; Shock</div>
+            <p class="text-[var(--muted-foreground)]">Air accelerates over the curved upper surface past Mach 1, then snaps back to subsonic speed across a standing normal shock wave.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-mono text-[var(--muted-foreground)]">Stage 2</div>
+            <div class="font-semibold text-[var(--foreground)]">Shock-Foot Separation Bubble</div>
+            <p class="text-[var(--muted-foreground)]">The abrupt pressure jump across the shock pushes back on the slow viscous boundary layer, peeling it off into a local bubble that initially reattaches.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-mono text-[var(--muted-foreground)]">Stage 3</div>
+            <div class="font-semibold text-[var(--foreground)]">Bubble Merger</div>
+            <p class="text-[var(--muted-foreground)]">As angle of attack rises, the shock bubble grows while trailing-edge separation creeps upstream. Past a critical threshold, the two separated regions merge.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-mono text-[var(--muted-foreground)]">Stage 4</div>
+            <div class="font-semibold text-[var(--foreground)]">Self-Sustained Oscillation</div>
+            <p class="text-[var(--muted-foreground)]">Alternating separation and reattachment drive large fore-and-aft shock motion (Lee's feedback loop). Unsteady loads can match wing natural frequencies and trigger limit-cycle flutter.</p>
+          </div>
+        </div>
+
+        <!-- NACA 0012 vs Circular Arc -->
+        <div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs space-y-2">
+          <div class="font-semibold text-[var(--foreground)]">Geometry Matters: NACA 0012 vs. Circular-Arc Airfoil</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[var(--muted-foreground)]">
+            <div>
+              <span class="text-[var(--foreground)] font-medium">NACA 0012 (this paper):</span> Symmetric shape, yet displays <strong>one-sided</strong> shock buffet (upper surface at positive alpha), weaker trailing-edge separation, <strong>no hysteresis</strong>, and little Reynolds-number sensitivity at onset.
+            </div>
+            <div>
+              <span class="text-[var(--foreground)] font-medium">14-18% Circular-Arc Airfoil:</span> Symmetric shape with <strong>antisymmetric</strong> (top-and-bottom alternating) shock buffet, strong hysteresis, and clear sensitivity to Reynolds number.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversation Prompts for Father & Son -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-semibold">Questions to Explore Together With Your Father</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Specific hooks from the paper to spark his stories and connect this 2001 work to modern aerodynamics.
+          </p>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--foreground)]">1. The "aha" moment behind the steady-solver shortcut</div>
+            <p class="text-[var(--muted-foreground)] mt-0.5">When you saw your accelerated NAL code refuse to settle at M = 0.725, alpha = 4.8 deg after converging cleanly at 4.7 deg, did you initially suspect a solver bug before realizing you were seeing buffet onset?</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--foreground)]">2. Computing constraints at NAL in 1999-2000</div>
+            <p class="text-[var(--muted-foreground)] mt-0.5">What hardware were you running the 321 x 65 C-grid on, and how many minutes vs. hours did 20-50 multigrid cycles take compared to a time-accurate run?</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--foreground)]">3. Baldwin-Lomax vs. two-equation turbulence models</div>
+            <p class="text-[var(--muted-foreground)] mt-0.5">Bartels (1995/1998) used k-omega SST and Wilcox models, yet your algebraic Baldwin-Lomax model landed right inside McDevitt's experimental band at all three Mach numbers. What made Baldwin-Lomax behave so well for NACA 0012 here, and where would it struggle (e.g., supercritical airfoils)?</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--foreground)]">4. Bridging to today (Hopf bifurcation &amp; global stability analysis)</div>
+            <p class="text-[var(--muted-foreground)] mt-0.5">Modern CFD often detects buffet onset via linear global stability analysis (finding the exact Hopf bifurcation eigenvalue of a steady base flow). Your 2001 steady-solver method was essentially probing that same bifurcation numerically without forming the giant Jacobian matrix!</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    // ---- Paper Data & Physics Model ----
+    // Experimental McDevitt et al. (1985) buffet onset shaded band (approx digitized from Fig. 8)
+    const EXP_BAND = [
+      { m: 0.700, lo: 5.05, hi: 7.75 },
+      { m: 0.725, lo: 4.13, hi: 6.80 },
+      { m: 0.750, lo: 3.15, hi: 6.00 },
+      { m: 0.775, lo: 2.25, hi: 5.00 },
+      { m: 0.800, lo: 1.46, hi: 3.90 },
+      { m: 0.810, lo: 1.00, hi: 3.30 }
+    ];
+
+    // J. P. Singh (2001) Present Computations (onset points)
+    const SINGH_POINTS = [
+      { m: 0.725, a: 4.8, label: "Singh (2001): M=0.725, a=4.8 deg" },
+      { m: 0.775, a: 2.9, label: "Singh (2001): M=0.775, a=2.9 deg" },
+      { m: 0.800, a: 1.6, label: "Singh (2001): M=0.800, a=1.6 deg" }
+    ];
+
+    // Literature comparison points from Fig. 8
+    const LIT_POINTS = [
+      { m: 0.725, a: 3.7, name: "Bartels k-w SST steady" },
+      { m: 0.725, a: 4.15, name: "Bartels k-w SST unsteady" },
+      { m: 0.750, a: 3.55, name: "Bartels k-w SST unsteady" },
+      { m: 0.775, a: 2.4, name: "Bartels k-w SST unsteady" },
+      { m: 0.800, a: 1.65, name: "Bartels k-w SST unsteady" },
+      { m: 0.725, a: 4.6, name: "Edwards (1993) Green's lag" },
+      { m: 0.750, a: 3.85, name: "Edwards (1993) Green's lag" },
+      { m: 0.775, a: 3.0, name: "Girodroux-Lavigne (1993)" },
+      { m: 0.800, a: 1.9, name: "Girodroux-Lavigne (1993)" }
+    ];
+
+    // Exact paper notes for preset combinations
+    const PAPER_NOTES = {
+      "0.725_4.5": "Figure 1 (M = 0.725, alpha = 4.5 deg): Lift settles completely flat within ~300 work units (20-50 multigrid cycles). A shock is present, proving the solver is numerically stable.",
+      "0.725_4.7": "Figure 1 (M = 0.725, alpha = 4.7 deg): Still settles cleanly, though on a highly magnified scale tiny wiggles hint at the very first symptoms of buffet onset.",
+      "0.725_4.8": "Figure 2 (M = 0.725, alpha = 4.8 deg): Increasing alpha by just 0.1 deg flips the flow completely! Lift enters undamped oscillations (Cl ~ 0.6915 +/- 0.0015) even past 200 multigrid cycles (~2000 work units). This marks buffet onset.",
+      "0.725_5.4": "Figures 3c-d (M = 0.725, alpha = 5.4 deg): Deeper into the buffet zone. Both lift (Cl ~ 0.7285) and post-shock pressure (x = 0.63) oscillate with larger, more intense amplitudes.",
+      "0.775_2.5": "Figures 4a-b (M = 0.775, alpha = 2.5 deg): Below the onset boundary. Lift (Cl ~ 0.431) and pressure at x = 0.524 damp out smoothly with no shock buffet.",
+      "0.775_2.9": "Figures 6a-b (M = 0.775, alpha = 2.9 deg): Undamped oscillations in both lift (Cl ~ 0.487) and post-shock pressure (x = 0.524) persist across multigrid cycles, marking buffet onset at M = 0.775.",
+      "0.800_1.4": "Figures 5a-b (M = 0.800, alpha = 1.4 deg): Just below the onset zone (experimental lower edge is 1.46 deg). Lift (Cl ~ 0.264) and pressure at x = 0.748 stabilize cleanly.",
+      "0.800_1.6": "Figures 7a-b (M = 0.800, alpha = 1.6 deg): Just +0.2 deg higher, undamped oscillations appear in lift (Cl ~ 0.2987) and pressure at x = 0.63 (just after the foot of the shock). Buffet onset!",
+      "0.800_2.0": "Figures 7c-d (M = 0.800, alpha = 2.0 deg): Sustained shock buffet oscillations in lift (Cl ~ 0.3638) and post-shock pressure at x = 0.63."
+    };
+
+    // Interpolate Singh's onset boundary alpha_onset(M)
+    function getOnsetAlpha(m) {
+      if (m <= 0.725) {
+        return 4.8 + (0.725 - m) * (1.2 / 0.025);
+      } else if (m <= 0.775) {
+        const t = (m - 0.725) / 0.050;
+        return 4.8 + t * (2.9 - 4.8);
+      } else {
+        const t = (m - 0.775) / 0.025;
+        return 2.9 + t * (1.6 - 2.9);
+      }
+    }
+
+    // Approximate mean Cl for NACA 0012 in this transonic range (calibrated to Figs. 1-7)
+    function estimateCl(m, a) {
+      if (Math.abs(m - 0.725) < 0.015) {
+        return 0.52 + (a - 3.5) * 0.125;
+      }
+      if (Math.abs(m - 0.775) < 0.015) {
+        return 0.431 + (a - 2.5) * 0.140;
+      }
+      if (Math.abs(m - 0.800) < 0.015) {
+        return 0.264 + (a - 1.4) * 0.168;
+      }
+      const baseSlope = 0.13 + (m - 0.725) * 0.45;
+      return Math.max(0.05, a * baseSlope * (1 - 0.35 * (m - 0.70)));
+    }
+
+    // Approximate shock location x/c on upper surface
+    function estimateShockX(m, a) {
+      const base = 0.36 + (m - 0.70) * 2.9 - (a - 2.0) * 0.018;
+      return Math.max(0.28, Math.min(0.76, base));
+    }
+
+    // State
+    let state = {
+      m: 0.725,
+      a: 4.8,
+      trace: "cl", // "cl" | "p"
+      animating: true,
+      phase: 0
+    };
+
+    // Theme helper
+    function themeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const get = (v, fallback) => (s.getPropertyValue(v) || "").trim() || fallback;
+      return {
+        bg: get("--background", "#ffffff"),
+        card: get("--card", "#f8fafc"),
+        border: get("--border", "#cbd5e1"),
+        cardBorder: get("--card-border", "#e2e8f0"),
+        fg: get("--foreground", "#0f172a"),
+        muted: get("--muted-foreground", "#64748b"),
+        primary: get("--primary", "#2563eb"),
+        success: get("--success", "#16a34a"),
+        warning: get("--warning", "#d97706"),
+        error: get("--error", "#dc2626"),
+        c1: get("--chart-1", "#2563eb"),
+        c2: get("--chart-2", "#ea580c"),
+        c3: get("--chart-3", "#0d9488"),
+        c4: get("--chart-4", "#7c3aed"),
+        c5: get("--chart-5", "#db2777")
+      };
+    }
+
+    // NACA 0012 half-thickness equation
+    function naca0012Y(x) {
+      const t = 0.12;
+      return 5 * t * (
+        0.2969 * Math.sqrt(Math.max(0, x))
+        - 0.1260 * x
+        - 0.3516 * x * x
+        + 0.2843 * x * x * x
+        - 0.1015 * x * x * x * x
+      );
+    }
+
+    // Setup high-DPI canvas
+    function fitCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(200, Math.round(rect.width));
+      const h = Math.max(150, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // ---- Draw 1: Transonic Airfoil & Shock-Boundary Layer Interaction ----
+    function drawAirfoil() {
+      const canvas = document.getElementById("airfoil-canvas");
+      if (!canvas || canvas.offsetParent === null) return;
+      const { ctx, w, h } = fitCanvas(canvas);
+      const C = themeColors();
+
+      ctx.clearRect(0, 0, w, h);
+
+      const onset = getOnsetAlpha(state.m);
+      const excess = state.a - onset;
+      const isBuffet = excess >= -0.02;
+      const isMarginal = !isBuffet && excess >= -0.20;
+      const buffetIntensity = isBuffet ? Math.min(1, 0.35 + excess * 0.65) : 0;
+
+      // Coordinates for airfoil
+      const chord = Math.min(w * 0.66, 380);
+      const cx = w * 0.50;
+      const cy = h * 0.58;
+      const x0 = cx - chord * 0.48;
+      const y0 = cy;
+
+      // Visual angle (slightly exaggerated for clarity)
+      const rad = (state.a * 1.9) * Math.PI / 180;
+      const cosR = Math.cos(rad);
+      const sinR = Math.sin(rad);
+
+      function toScreen(xc, yc) {
+        // Rotate around quarter-chord (0.25, 0)
+        const dx = (xc - 0.25) * chord;
+        const dy = -yc * chord;
+        const rx = dx * cosR - dy * sinR;
+        const ry = dx * sinR + dy * cosR;
+        return [x0 + 0.25 * chord + rx, y0 + ry];
+      }
+
+      // Draw freestream streamlines in background
+      ctx.save();
+      ctx.strokeStyle = C.border;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.45;
+      for (let i = -3; i <= 3; i++) {
+        const sy = cy + i * 32;
+        ctx.beginPath();
+        for (let px = 12; px < w - 12; px += 12) {
+          const normX = (px - x0) / chord;
+          let deflect = 0;
+          if (normX > -0.25 && normX < 1.25) {
+            const bell = Math.exp(-Math.pow((normX - 0.35) / 0.42, 2));
+            const distY = (sy - cy) / 90;
+            deflect = (i <= 0 ? -1 : 1) * bell * Math.exp(-distY * distY) * (16 + state.a * 1.5);
+          }
+          const py = sy + deflect;
+          if (px === 12) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Shock oscillation
+      const osc = isBuffet
+        ? Math.sin(state.phase * 2.4) * (0.045 + buffetIntensity * 0.055)
+        : (isMarginal ? Math.sin(state.phase * 3.0) * 0.006 : 0);
+      const shockX = Math.max(0.22, Math.min(0.80, estimateShockX(state.m, state.a) + osc));
+      const shockHeight = 0.22 + (state.m - 0.70) * 1.6 + state.a * 0.015;
+
+      // Supersonic pocket (between x ~ 0.07 and shockX above upper surface)
+      ctx.save();
+      ctx.beginPath();
+      const supStart = 0.06;
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const xc = supStart + (shockX - supStart) * (i / steps);
+        const yc = naca0012Y(xc);
+        const [px, py] = toScreen(xc, yc);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const t = i / steps;
+        const xc = supStart + (shockX - supStart) * t;
+        const dome = Math.sin(Math.pow(t, 0.7) * Math.PI * 0.85) * shockHeight;
+        const yc = naca0012Y(xc) + dome;
+        const [px, py] = toScreen(xc, yc);
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = C.c1;
+      ctx.globalAlpha = 0.16;
+      ctx.fill();
+      ctx.strokeStyle = C.c1;
+      ctx.globalAlpha = 0.45;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Shock wave line
+      const [sFootX, sFootY] = toScreen(shockX, naca0012Y(shockX));
+      const [sTopX, sTopY] = toScreen(shockX - 0.02, naca0012Y(shockX) + shockHeight * 1.02);
+      ctx.save();
+      ctx.strokeStyle = isBuffet ? C.error : C.c2;
+      ctx.lineWidth = isBuffet ? 3 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sFootX, sFootY);
+      ctx.quadraticCurveTo((sFootX + sTopX) / 2 + 5, (sFootY + sTopY) / 2, sTopX, sTopY);
+      ctx.stroke();
+
+      // Shock oscillation arrows when buffeting
+      if (isBuffet) {
+        const midX = (sFootX + sTopX) / 2;
+        const midY = (sFootY + sTopY) / 2;
+        ctx.strokeStyle = C.error;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(midX - 18, midY);
+        ctx.lineTo(midX + 18, midY);
+        ctx.moveTo(midX - 13, midY - 4);
+        ctx.lineTo(midX - 18, midY);
+        ctx.lineTo(midX - 13, midY + 4);
+        ctx.moveTo(midX + 13, midY - 4);
+        ctx.lineTo(midX + 18, midY);
+        ctx.lineTo(midX + 13, midY + 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Boundary layer & Separation bubble(s)
+      const sepPulse = isBuffet ? (0.5 + 0.5 * Math.sin(state.phase * 2.4 - 0.8)) : 0;
+      const bubbleEnd = isBuffet
+        ? 1.02
+        : Math.min(0.95, shockX + 0.08 + Math.max(0, (state.a - 1.0) * 0.045));
+      const bubbleThick = isBuffet
+        ? 0.045 + buffetIntensity * 0.055 * (0.65 + 0.35 * sepPulse)
+        : 0.015 + Math.max(0, (state.a - 1.5) * 0.008);
+
+      ctx.save();
+      ctx.beginPath();
+      const bSteps = 26;
+      for (let i = 0; i <= bSteps; i++) {
+        const t = i / bSteps;
+        const xc = shockX + (bubbleEnd - shockX) * t;
+        const yc = xc <= 1 ? naca0012Y(xc) : 0;
+        const [px, py] = toScreen(xc, yc);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      for (let i = bSteps; i >= 0; i--) {
+        const t = i / bSteps;
+        const xc = shockX + (bubbleEnd - shockX) * t;
+        const base = xc <= 1 ? naca0012Y(xc) : 0;
+        const profile = isBuffet
+          ? Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.55) * bubbleThick * (1 + 0.15 * Math.sin(t * 10 - state.phase * 5))
+          : Math.sin(t * Math.PI) * bubbleThick;
+        const [px, py] = toScreen(xc, base + profile);
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = isBuffet ? C.error : C.warning;
+      ctx.globalAlpha = isBuffet ? 0.32 : 0.25;
+      ctx.fill();
+      ctx.strokeStyle = isBuffet ? C.error : C.warning;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Trailing-edge separation pocket when approaching onset (not yet merged)
+      if (!isBuffet && state.a > onset - 1.4) {
+        const teStart = Math.max(bubbleEnd + 0.02, 0.94 - (state.a - (onset - 1.4)) * 0.08);
+        if (teStart < 0.99) {
+          ctx.beginPath();
+          for (let i = 0; i <= 12; i++) {
+            const xc = teStart + (1.0 - teStart) * (i / 12);
+            const [px, py] = toScreen(xc, naca0012Y(xc));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          for (let i = 12; i >= 0; i--) {
+            const t = i / 12;
+            const xc = teStart + (1.0 - teStart) * t;
+            const [px, py] = toScreen(xc, naca0012Y(xc) + t * 0.025);
+            ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = C.warning;
+          ctx.globalAlpha = 0.28;
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // Acoustic feedback wave arcs (Lee 1990) when buffeting
+      if (isBuffet) {
+        const [teX, teY] = toScreen(1.0, 0);
+        ctx.save();
+        ctx.strokeStyle = C.c4;
+        ctx.lineWidth = 1.2;
+        for (let k = 0; k < 3; k++) {
+          const r = ((state.phase * 28 + k * 55) % 165) + 12;
+          const alphaWave = Math.max(0, 1 - r / 175) * 0.55;
+          ctx.globalAlpha = alphaWave;
+          ctx.beginPath();
+          ctx.arc(teX, teY, r, Math.PI * 1.05, Math.PI * 1.55);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw NACA 0012 Airfoil body
+      ctx.save();
+      ctx.beginPath();
+      const nPts = 60;
+      for (let i = 0; i <= nPts; i++) {
+        const beta = (i / nPts) * Math.PI;
+        const xc = 0.5 * (1 - Math.cos(beta));
+        const [px, py] = toScreen(xc, naca0012Y(xc));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      for (let i = nPts; i >= 0; i--) {
+        const beta = (i / nPts) * Math.PI;
+        const xc = 0.5 * (1 - Math.cos(beta));
+        const [px, py] = toScreen(xc, -naca0012Y(xc));
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = C.card;
+      ctx.fill();
+      ctx.strokeStyle = C.fg;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Annotations
+      ctx.save();
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillStyle = C.fg;
+
+      // Freestream arrow
+      ctx.strokeStyle = C.muted;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(16, 26);
+      ctx.lineTo(54, 26);
+      ctx.moveTo(47, 21);
+      ctx.lineTo(54, 26);
+      ctx.lineTo(47, 31);
+      ctx.stroke();
+      ctx.fillStyle = C.muted;
+      ctx.fillText(`M = ${state.m.toFixed(3)}`, 60, 30);
+
+      // Supersonic label
+      const [supLblX, supLblY] = toScreen((0.06 + shockX) * 0.48, naca0012Y(0.25) + shockHeight * 0.42);
+      ctx.fillStyle = C.c1;
+      ctx.font = "600 12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText("M > 1", supLblX - 16, supLblY);
+
+      // Shock label
+      ctx.fillStyle = isBuffet ? C.error : C.c2;
+      ctx.fillText(isBuffet ? "Oscillating Shock" : "Steady Shock", Math.min(w - 115, sTopX + 8), Math.max(22, sTopY + 6));
+
+      // Separation label
+      const [sepLblX, sepLblY] = toScreen(Math.min(0.84, shockX + 0.16), naca0012Y(0.7) + 0.11);
+      ctx.fillStyle = isBuffet ? C.error : C.warning;
+      ctx.fillText(isBuffet ? "Merged separation" : "Reattaching bubble", Math.min(w - 125, sepLblX - 10), Math.max(40, sepLblY));
+
+      // Bottom legend
+      ctx.fillStyle = C.muted;
+      ctx.font = "12px ui-monospace, monospace";
+      ctx.fillText(`NACA 0012 | alpha = ${state.a.toFixed(1)} deg | shock x/c = ${shockX.toFixed(2)}`, 14, h - 12);
+      ctx.restore();
+
+      // Update live stat readouts
+      document.getElementById("stat-shock").textContent = shockX.toFixed(2);
+      document.getElementById("stat-sep").textContent = isBuffet
+        ? "Merged (Buffet)"
+        : (isMarginal ? "Near Merger" : "Reattached");
+      document.getElementById("stat-thresh").textContent = onset.toFixed(1) + " deg";
+    }
+
+    // ---- Draw 2: Interactive Figure 8 Buffet Boundary Map ----
+    let mapGeom = null;
+    function drawMap() {
+      const canvas = document.getElementById("map-canvas");
+      if (!canvas || canvas.offsetParent === null) return;
+      const { ctx, w, h } = fitCanvas(canvas);
+      const C = themeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 46, r: 18, t: 18, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const mMin = 0.70, mMax = 0.81;
+      const aMin = 0, aMax = 8;
+
+      const xOf = m => pad.l + ((m - mMin) / (mMax - mMin)) * pw;
+      const yOf = a => pad.t + ph - ((a - aMin) / (aMax - aMin)) * ph;
+      mapGeom = { pad, pw, ph, mMin, mMax, aMin, aMax };
+
+      // Grid lines
+      ctx.save();
+      ctx.strokeStyle = C.cardBorder;
+      ctx.lineWidth = 1;
+      for (let a = 0; a <= 8; a += 2) {
+        const y = yOf(a);
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(pad.l + pw, y);
+        ctx.stroke();
+      }
+      for (const m of [0.70, 0.725, 0.75, 0.775, 0.80]) {
+        const x = xOf(m);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.t);
+        ctx.lineTo(x, pad.t + ph);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Experimental Shaded Onset Band (McDevitt et al. 1985)
+      ctx.save();
+      ctx.beginPath();
+      EXP_BAND.forEach((p, idx) => {
+        const x = xOf(p.m), y = yOf(p.lo);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      for (let i = EXP_BAND.length - 1; i >= 0; i--) {
+        ctx.lineTo(xOf(EXP_BAND[i].m), yOf(EXP_BAND[i].hi));
+      }
+      ctx.closePath();
+      ctx.fillStyle = C.muted;
+      ctx.globalAlpha = 0.24;
+      ctx.fill();
+      ctx.restore();
+
+      // Label zones
+      ctx.save();
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("Experiment: Buffet Zone", xOf(0.735), yOf(6.1));
+      ctx.fillText("Steady Flow", xOf(0.708), yOf(1.4));
+      ctx.restore();
+
+      // Singh's onset curve
+      ctx.save();
+      ctx.strokeStyle = C.c1;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      SINGH_POINTS.forEach((p, idx) => {
+        const x = xOf(p.m), y = yOf(p.a);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Literature points
+      ctx.save();
+      ctx.fillStyle = C.c3;
+      ctx.globalAlpha = 0.85;
+      LIT_POINTS.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(xOf(p.m), yOf(p.a), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // J. P. Singh (2001) Pentagon markers
+      ctx.save();
+      SINGH_POINTS.forEach(p => {
+        const x = xOf(p.m), y = yOf(p.a);
+        ctx.beginPath();
+        for (let k = 0; k < 5; k++) {
+          const ang = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
+          const vx = x + Math.cos(ang) * 6.5;
+          const vy = y + Math.sin(ang) * 6.5;
+          if (k === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = C.c1;
+        ctx.fill();
+        ctx.strokeStyle = C.bg;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Current selected (M, alpha) crosshair
+      const curX = xOf(state.m);
+      const curY = yOf(state.a);
+      const isBuffet = state.a >= getOnsetAlpha(state.m) - 0.02;
+      ctx.save();
+      ctx.strokeStyle = isBuffet ? C.error : C.success;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(curX, pad.t);
+      ctx.lineTo(curX, pad.t + ph);
+      ctx.moveTo(pad.l, curY);
+      ctx.lineTo(pad.l + pw, curY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = isBuffet ? C.error : C.success;
+      ctx.fill();
+      ctx.strokeStyle = C.bg;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Axes & Ticks
+      ctx.save();
+      ctx.strokeStyle = C.fg;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, pad.t + ph);
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = C.muted;
+      ctx.font = "12px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      for (let a = 0; a <= 8; a += 2) {
+        ctx.fillText(String(a), pad.l - 7, yOf(a) + 4);
+      }
+      ctx.textAlign = "center";
+      for (const m of [0.70, 0.725, 0.75, 0.775, 0.80]) {
+        ctx.fillText(m.toFixed(2), xOf(m), pad.t + ph + 16);
+      }
+      ctx.fillStyle = C.fg;
+      ctx.fillText("Mach Number (M_inf)", pad.l + pw / 2, h - 5);
+      ctx.save();
+      ctx.translate(14, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("alpha (deg)", 0, 0);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // ---- Draw 3: Pseudo-Time Convergence History (Figs. 1-7) ----
+    function drawHistory() {
+      const canvas = document.getElementById("history-canvas");
+      if (!canvas || canvas.offsetParent === null) return;
+      const { ctx, w, h } = fitCanvas(canvas);
+      const C = themeColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 58, r: 20, t: 18, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const onset = getOnsetAlpha(state.m);
+      const excess = state.a - onset;
+      const isBuffet = excess >= -0.02;
+      const isMarginal = !isBuffet && excess >= -0.20;
+
+      const meanCl = estimateCl(state.m, state.a);
+      const meanP = 0.65 + (state.a / 6.0) * 0.58 + (state.m - 0.725) * 0.4;
+      const isCl = state.trace === "cl";
+      const meanVal = isCl ? meanCl : meanP;
+
+      // Amplitude of sustained oscillation if buffeting
+      const amp = isBuffet
+        ? (isCl ? 0.0014 + Math.min(0.0025, Math.max(0, excess) * 0.0022) : 0.0018 + Math.min(0.0035, Math.max(0, excess) * 0.0025))
+        : (isCl ? 0.0022 : 0.0040);
+
+      // Generate synthetic curve matching the exact qualitative/quantitative look of Figs. 1-7
+      const N = 260;
+      const maxWU = 2000;
+      const pts = [];
+      let yMin = Infinity, yMax = -Infinity;
+
+      for (let i = 0; i <= N; i++) {
+        const wu = (i / N) * maxWU;
+        // Initial startup transient (first ~300 work units)
+        const startup = Math.exp(-wu / 110) * Math.sin(wu * 0.055) * (isCl ? 0.0038 : 0.0055);
+        let val = meanVal + startup;
+
+        if (isBuffet) {
+          // Sustained pseudo-time multi-harmonic oscillation (like Figs. 2, 3, 6, 7)
+          const env = 1 - Math.exp(-wu / 180);
+          const osc = (
+            0.55 * Math.sin(wu * 0.036 + 0.4)
+            + 0.30 * Math.sin(wu * 0.079 + 1.2)
+            + 0.22 * Math.cos(wu * 0.021 - 0.7)
+          ) * amp * env;
+          val += osc;
+        } else if (isMarginal) {
+          // Tiny decaying wiggles (alpha = 4.7 deg at M=0.725)
+          val += Math.exp(-wu / 550) * Math.sin(wu * 0.045) * amp * 0.14;
+        } else {
+          // Cleanly damped steady convergence by ~300 work units
+          val += Math.exp(-wu / 140) * Math.cos(wu * 0.03) * amp * 0.25;
+        }
+        pts.push({ wu, val });
+        if (val < yMin) yMin = val;
+        if (val > yMax) yMax = val;
+      }
+
+      const span = Math.max(isCl ? 0.0045 : 0.006, (yMax - yMin) * 1.35);
+      const yMid = (yMin + yMax) / 2;
+      const lo = yMid - span / 2;
+      const hi = yMid + span / 2;
+
+      const xOf = wu => pad.l + (wu / maxWU) * pw;
+      const yOf = v => pad.t + ph - ((v - lo) / (hi - lo)) * ph;
+
+      // Shaded steady-convergence window (0-300 work units = 20-50 multigrid cycles)
+      ctx.save();
+      ctx.fillStyle = C.success;
+      ctx.globalAlpha = 0.08;
+      ctx.fillRect(pad.l, pad.t, xOf(300) - pad.l, ph);
+      ctx.strokeStyle = C.success;
+      ctx.globalAlpha = 0.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xOf(300), pad.t);
+      ctx.lineTo(xOf(300), pad.t + ph);
+      ctx.stroke();
+      ctx.restore();
+
+      // Label steady zone
+      ctx.save();
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("20-50 MG cycles", xOf(300) + 6, pad.t + 14);
+      ctx.fillText(
+        isBuffet ? "Oscillations remain undamped -> Buffet Onset" : "Flat steady state -> No Buffet",
+        xOf(1020),
+        pad.t + 14
+      );
+      ctx.restore();
+
+      // Horizontal grid
+      ctx.save();
+      ctx.strokeStyle = C.cardBorder;
+      ctx.lineWidth = 1;
+      for (let k = 0; k <= 3; k++) {
+        const y = pad.t + (ph * k) / 3;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(pad.l + pw, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Plot trace
+      ctx.save();
+      ctx.strokeStyle = isBuffet ? C.error : C.c1;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = xOf(p.wu), y = yOf(p.val);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Axes & Ticks
+      ctx.save();
+      ctx.strokeStyle = C.fg;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, pad.t + ph);
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = C.muted;
+      ctx.font = "12px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      for (let k = 0; k <= 3; k++) {
+        const v = hi - ((hi - lo) * k) / 3;
+        const y = pad.t + (ph * k) / 3;
+        ctx.fillText(v.toFixed(3), pad.l - 6, y + 4);
+      }
+      ctx.textAlign = "center";
+      for (let wu = 0; wu <= 2000; wu += 500) {
+        ctx.fillText(String(wu), xOf(wu), pad.t + ph + 16);
+      }
+      ctx.fillStyle = C.fg;
+      ctx.fillText("Pseudo-Time (Work Units)", pad.l + pw / 2, h - 4);
+      ctx.save();
+      ctx.translate(14, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(isCl ? "Lift (Cl)" : "Local Pressure", 0, 0);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // ---- Sync UI State ----
+    function updateUI() {
+      document.getElementById("mach-slider").value = state.m.toFixed(3);
+      document.getElementById("alpha-slider").value = state.a.toFixed(1);
+      document.getElementById("mach-val").textContent = state.m.toFixed(3);
+      document.getElementById("alpha-val").textContent = state.a.toFixed(1) + " deg";
+
+      const onset = getOnsetAlpha(state.m);
+      const excess = state.a - onset;
+      const isBuffet = excess >= -0.02;
+      const isMarginal = !isBuffet && excess >= -0.20;
+
+      const badge = document.getElementById("regime-badge");
+      if (isBuffet) {
+        badge.textContent = "SHOCK BUFFET ACTIVE";
+        badge.style.color = "var(--error)";
+        badge.style.borderColor = "var(--error)";
+      } else if (isMarginal) {
+        badge.textContent = "EDGE OF ONSET (FIRST WIGGLES)";
+        badge.style.color = "var(--warning)";
+        badge.style.borderColor = "var(--warning)";
+      } else {
+        badge.textContent = "STEADY FLOW (NO BUFFET)";
+        badge.style.color = "var(--success)";
+        badge.style.borderColor = "var(--success)";
+      }
+
+      // Highlight matching preset button
+      const key = `${state.m.toFixed(3)}_${state.a.toFixed(1)}`;
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        const bk = `${parseFloat(btn.dataset.m).toFixed(3)}_${parseFloat(btn.dataset.a).toFixed(1)}`;
+        btn.classList.toggle("active", bk === key);
+      });
+
+      // Trace toggle buttons
+      const clBtn = document.getElementById("trace-cl");
+      const pBtn = document.getElementById("trace-p");
+      clBtn.style.background = state.trace === "cl" ? "var(--primary)" : "transparent";
+      clBtn.style.color = state.trace === "cl" ? "var(--primary-foreground)" : "var(--foreground)";
+      pBtn.style.background = state.trace === "p" ? "var(--primary)" : "transparent";
+      pBtn.style.color = state.trace === "p" ? "var(--primary-foreground)" : "var(--foreground)";
+
+      // Contextual note
+      const noteEl = document.getElementById("paper-note");
+      if (PAPER_NOTES[key]) {
+        noteEl.textContent = PAPER_NOTES[key];
+      } else if (isBuffet) {
+        noteEl.textContent = `At M = ${state.m.toFixed(3)}, alpha = ${state.a.toFixed(1)} deg (above the ~${onset.toFixed(1)} deg onset threshold), the steady solver refuses to converge: lift and post-shock pressure oscillate indefinitely in pseudo-time.`;
+      } else {
+        noteEl.textContent = `At M = ${state.m.toFixed(3)}, alpha = ${state.a.toFixed(1)} deg (below the ~${onset.toFixed(1)} deg onset threshold), the shock-induced separation bubble reattaches and the accelerated steady solver converges flat within ~300 work units.`;
+      }
+
+      drawAirfoil();
+      drawMap();
+      drawHistory();
+    }
+
+    // ---- Event Listeners ----
+    document.getElementById("mach-slider").addEventListener("input", e => {
+      state.m = parseFloat(e.target.value);
+      updateUI();
+    });
+    document.getElementById("alpha-slider").addEventListener("input", e => {
+      state.a = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.m = parseFloat(btn.dataset.m);
+        state.a = parseFloat(btn.dataset.a);
+        updateUI();
+      });
+    });
+
+    document.getElementById("trace-cl").addEventListener("click", () => {
+      state.trace = "cl";
+      updateUI();
+    });
+    document.getElementById("trace-p").addEventListener("click", () => {
+      state.trace = "p";
+      updateUI();
+    });
+
+    document.getElementById("toggle-anim").addEventListener("click", e => {
+      state.animating = !state.animating;
+      e.target.textContent = state.animating ? "Pause" : "Resume";
+    });
+
+    // Click on Fig. 8 map to select (M, alpha)
+    document.getElementById("map-canvas").addEventListener("click", e => {
+      if (!mapGeom) return;
+      const rect = e.target.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const { pad, pw, ph, mMin, mMax, aMin, aMax } = mapGeom;
+      const m = mMin + ((x - pad.l) / pw) * (mMax - mMin);
+      const a = aMin + ((pad.t + ph - y) / ph) * (aMax - aMin);
+      if (m >= mMin && m <= mMax && a >= 0.5 && a <= 6.5) {
+        state.m = Math.round(m / 0.005) * 0.005;
+        state.a = Math.round(a * 10) / 10;
+        updateUI();
+      }
+    });
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        ["lab", "method", "physics"].forEach(id => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+        });
+        if (target === "lab") {
+          requestAnimationFrame(updateUI);
+        }
+      });
+    });
+
+    // Animation loop
+    let lastT = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      if (state.animating) {
+        state.phase += dt * 2.2;
+        drawAirfoil();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener("resize", () => updateUI());
+    window.addEventListener("themechange", () => updateUI());
+
+    updateUI();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
