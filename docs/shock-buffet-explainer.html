@@ -502,11 +502,14 @@ html, body {
       "0.800_2.0": "Figures 7c-d (M = 0.800, alpha = 2.0 deg): Sustained shock buffet oscillations in lift (Cl ~ 0.3638) and post-shock pressure at x = 0.63."
     };
 
-    // Interpolate Singh's onset boundary alpha_onset(M)
+    // The paper has onset results only at Mach 0.725, 0.775 and 0.80, so nothing is claimed outside that range
+    function hasOnsetData(m) {
+      return m > 0.7249 && m < 0.8001;
+    }
+
+    // Interpolate Singh's onset boundary alpha_onset(M); valid only where hasOnsetData(m)
     function getOnsetAlpha(m) {
-      if (m <= 0.725) {
-        return 4.8 + (0.725 - m) * (1.2 / 0.025);
-      } else if (m <= 0.775) {
+      if (m <= 0.775) {
         const t = (m - 0.725) / 0.050;
         return 4.8 + t * (2.9 - 4.8);
       } else {
@@ -595,6 +598,19 @@ html, body {
       return { ctx, w, h };
     }
 
+    // Shown in place of a drawing where the paper has no results
+    function drawNoData(ctx, w, h, C) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.fillStyle = C.fg;
+      ctx.font = "600 14px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText(`No results in the paper at Mach ${state.m.toFixed(3)}`, w / 2, h / 2 - 6);
+      ctx.fillStyle = C.muted;
+      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText("Choose a Mach number from 0.725 to 0.800", w / 2, h / 2 + 16);
+      ctx.restore();
+    }
+
     // ---- Draw 1: Transonic Airfoil & Shock-Boundary Layer Interaction ----
     function drawAirfoil() {
       const canvas = document.getElementById("airfoil-canvas");
@@ -603,6 +619,14 @@ html, body {
       const C = themeColors();
 
       ctx.clearRect(0, 0, w, h);
+
+      if (!hasOnsetData(state.m)) {
+        drawNoData(ctx, w, h, C);
+        for (const id of ["stat-shock", "stat-sep", "stat-thresh"]) {
+          document.getElementById(id).textContent = "No data";
+        }
+        return;
+      }
 
       const onset = getOnsetAlpha(state.m);
       const excess = state.a - onset;
@@ -992,9 +1016,10 @@ html, body {
       // Current selected (M, alpha) crosshair
       const curX = xOf(state.m);
       const curY = yOf(state.a);
-      const isBuffet = state.a >= getOnsetAlpha(state.m) - 0.02;
+      const curColor = !hasOnsetData(state.m) ? C.muted
+        : state.a >= getOnsetAlpha(state.m) - 0.02 ? C.error : C.success;
       ctx.save();
-      ctx.strokeStyle = isBuffet ? C.error : C.success;
+      ctx.strokeStyle = curColor;
       ctx.lineWidth = 1.2;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
@@ -1006,7 +1031,7 @@ html, body {
       ctx.setLineDash([]);
       ctx.beginPath();
       ctx.arc(curX, curY, 6, 0, Math.PI * 2);
-      ctx.fillStyle = isBuffet ? C.error : C.success;
+      ctx.fillStyle = curColor;
       ctx.fill();
       ctx.strokeStyle = C.bg;
       ctx.lineWidth = 2;
@@ -1050,6 +1075,11 @@ html, body {
       const { ctx, w, h } = fitCanvas(canvas);
       const C = themeColors();
       ctx.clearRect(0, 0, w, h);
+
+      if (!hasOnsetData(state.m)) {
+        drawNoData(ctx, w, h, C);
+        return;
+      }
 
       const pad = { l: 58, r: 20, t: 18, b: 34 };
       const pw = w - pad.l - pad.r;
@@ -1202,13 +1232,18 @@ html, body {
       document.getElementById("mach-val").textContent = state.m.toFixed(3);
       document.getElementById("alpha-val").textContent = state.a.toFixed(1) + " deg";
 
+      const hasData = hasOnsetData(state.m);
       const onset = getOnsetAlpha(state.m);
       const excess = state.a - onset;
       const isBuffet = excess >= -0.02;
       const isMarginal = !isBuffet && excess >= -0.20;
 
       const badge = document.getElementById("regime-badge");
-      if (isBuffet) {
+      if (!hasData) {
+        badge.textContent = "NO DATA IN THE PAPER";
+        badge.style.color = "var(--muted-foreground)";
+        badge.style.borderColor = "var(--muted-foreground)";
+      } else if (isBuffet) {
         badge.textContent = "SHOCK BUFFET ACTIVE";
         badge.style.color = "var(--error)";
         badge.style.borderColor = "var(--error)";
@@ -1241,6 +1276,8 @@ html, body {
       const noteEl = document.getElementById("paper-note");
       if (PAPER_NOTES[key]) {
         noteEl.textContent = PAPER_NOTES[key];
+      } else if (!hasData) {
+        noteEl.textContent = `The paper has no results at M = ${state.m.toFixed(3)}. Its onset results are at M = 0.725, 0.775 and 0.800.`;
       } else if (isBuffet) {
         noteEl.textContent = `At M = ${state.m.toFixed(3)}, alpha = ${state.a.toFixed(1)} deg (above the ~${onset.toFixed(1)} deg onset threshold), the steady solver refuses to converge: lift and post-shock pressure oscillate indefinitely in pseudo-time.`;
       } else {
