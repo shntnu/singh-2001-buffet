@@ -377,9 +377,9 @@ html, body {
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
         <div class="space-y-1">
           <div class="text-xs font-mono uppercase tracking-wider" style="color: var(--chart-2);">Question 2</div>
-          <h2 class="text-base font-semibold">Why Did Your Steady-Code Boundary Match Experiment So Closely?</h2>
+          <h2 class="text-base font-semibold">Why Did Your Steady-Code Boundary Land So Close to Experiment?</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            This lab does not answer that, and it suggests the match was not guaranteed.
+            This lab does not answer that, and it suggests the closeness was not guaranteed.
             Local time stepping leaves the steady flow itself unchanged but can move the angle at which it becomes unstable.
             How far depends on how the cells are stretched between the shock and the trailing edge:
           </p>
@@ -416,11 +416,11 @@ html, body {
             </p>
           </div>
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">Your results do match experiment</div>
+            <div class="font-semibold text-[var(--foreground)]">How close your results are to experiment</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Your onsets (4.8, 2.9 and 1.6 deg) all lie inside the experimental band of Fig. 8.
-              The text quotes 3.5-4.0 deg at Mach 0.775, which would leave 2.9 deg out, but that looks like a misreading.
-              In the NASA figure yours was drawn over (Bartels 1998, Fig. 23), onset spans about 2.5-3.2 deg at Mach 0.775 and 3.4-4.1 deg at Mach 0.75.
+              Your onsets (4.8, 2.9 and 1.6 deg) lie inside the shaded band of Fig. 8, though 1.6 deg is right at its lower edge.
+              The wind-tunnel report's own onset curve (McDevitt and Okuno 1985, Fig. 25f) is lower, at about 4.1, 2.5 and 1.3 deg.
+              The 3.5-4.0 deg range your text quotes at Mach 0.775 looks like a slip: the band there starts at about 2.5 deg and is fully shaded by about 3.2 deg.
             </p>
           </div>
         </div>
@@ -429,7 +429,7 @@ html, body {
           it is one-dimensional. On a real 321 x 65 C-grid the strongest stretching runs away from the wall, through the boundary layer, and nothing here represents that.
           The turbulence model and dissipation may also have shifted your onset; that is untested.</p>
           <p><span class="font-semibold text-[var(--foreground)]">Questions only you can answer:</span>
-          How was your grid spaced along the surface near the shock and trailing edge? Did onset move when you changed the grid? Was the 3.5-4.0 deg range read at Mach 0.75 instead of 0.775?</p>
+          How was your grid spaced along the surface near the shock and trailing edge? Did onset move when you changed the grid? Is the 3.5-4.0 deg range at Mach 0.775 a slip for about 2.5-3.0 deg, or was it read at Mach 0.75?</p>
           <p><span class="font-semibold text-[var(--foreground)]">What would settle it:</span>
           one 2D case, such as Mach 0.725, run on the same grid with and without local time stepping.</p>
         </div>

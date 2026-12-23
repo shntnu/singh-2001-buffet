@@ -260,7 +260,8 @@ html, body {
             <h2 class="text-sm font-semibold">Buffet Onset Boundary (Figure 8)</h2>
             <p class="text-xs text-[var(--muted-foreground)]">
               Click anywhere on the chart to test that (M<sub>inf</sub>, alpha) point.
-              Experiment and comparison points are read from Bartels (1998), Fig. 23, to about 0.1 deg.
+              The band and comparison points are read from Bartels (1998), Fig. 23, to about 0.1 deg.
+              The band is Bartels' drawing of the experiment, and its lower edge fades in over about 0.7 deg.
             </p>
           </div>
           <div class="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
@@ -306,7 +307,7 @@ html, body {
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
             In 2000, running full time-accurate unsteady Navier-Stokes simulations to map a wing's buffet boundary was prohibitively slow.
             J. P. Singh tested a bold premise: <span class="text-[var(--foreground)] font-medium">if a flow is fundamentally unsteady, accelerating a steady solver will not make it converge to a steady state.</span>
-            Even though pseudo-time loses physical clock accuracy, the boundary where convergence breaks down into sustained oscillations matches the real buffet onset boundary.
+            Even though pseudo-time loses physical clock accuracy, the boundary where convergence breaks down into sustained oscillations lies inside the experimental buffet band.
           </p>
         </div>
 
@@ -366,7 +367,7 @@ html, body {
           <p class="text-[var(--muted-foreground)] leading-relaxed">
             A skeptical reviewer might ask: <em>"Couldn't those wiggles just be your solver going numerically unstable around a shock?"</em>
             Singh answered this directly: just 0.1-0.2 degrees below onset, the flow <strong>already has a strong shock</strong> and yet converges to a completely flat, rock-steady solution.
-            Nor is the airfoil fully stalled and shedding trailing-edge vortices. Therefore, the sudden onset of undamped oscillations right at the experimental boundary is a genuine physical signature of shock-induced buffet.
+            Nor is the airfoil fully stalled and shedding trailing-edge vortices. Therefore, the sudden onset of undamped oscillations inside the experimental band is a genuine physical signature of shock-induced buffet.
           </p>
         </div>
       </div>
@@ -451,9 +452,10 @@ html, body {
   <script>
     // ---- Paper Data & Physics Model ----
     // Fig. 8 of the paper is drawn over Fig. 23 of Bartels (1998), NASA/TP-1998-206908. The band and the
-    // comparison points below are measured from that original, where no symbols are covered.
+    // comparison points below are measured from that original, where Singh's symbols do not cover the others.
     // Accuracy is about 0.1 deg. Both figures label the last Mach tick ".81", but its spacing is that of .85.
-    // Shaded band: McDevitt et al. (1985) experiment
+    // Shaded band: McDevitt et al. (1985) experiment, as drawn by Bartels. lo is where shading first appears.
+    // The paper's own scale readings of lo (p. 248) are 4.13 at Mach 0.725 and 1.46 at Mach 0.80.
     const EXP_BAND = [
       { m: 0.700, lo: 4.85, hi: 8.00 },
       { m: 0.725, lo: 4.20, hi: 7.30 },
@@ -470,7 +472,7 @@ html, body {
       { m: 0.800, a: 1.6, label: "Singh (2001): M=0.800, a=1.6 deg" }
     ];
 
-    // Other computations
+    // Other computations. Girodroux-Lavigne is dated 1988 as in the paper's reference [5]; its Fig. 8 legend says 1993.
     const LIT_POINTS = [
       { m: 0.725, a: 3.70, name: "Bartels k-w SST steady" },
       { m: 0.810, a: 1.00, name: "Bartels k-w SST steady" },
@@ -495,7 +497,7 @@ html, body {
       "0.725_5.4": "Figures 3c-d (M = 0.725, alpha = 5.4 deg): Deeper into the buffet zone. Both lift (Cl ~ 0.7285) and post-shock pressure (x = 0.63) oscillate with larger, more intense amplitudes.",
       "0.775_2.5": "Figures 4a-b (M = 0.775, alpha = 2.5 deg): Below the onset boundary. Lift (Cl ~ 0.431) and pressure at x = 0.524 damp out smoothly with no shock buffet.",
       "0.775_2.9": "Figures 6a-b (M = 0.775, alpha = 2.9 deg): Undamped oscillations in both lift (Cl ~ 0.487) and post-shock pressure (x = 0.524) persist across multigrid cycles, marking buffet onset at M = 0.775.",
-      "0.800_1.4": "Figures 5a-b (M = 0.800, alpha = 1.4 deg): Just below the onset zone (experimental lower edge is 1.46 deg). Lift (Cl ~ 0.264) and pressure at x = 0.748 stabilize cleanly.",
+      "0.800_1.4": "Figures 5a-b (M = 0.800, alpha = 1.4 deg): Just below the onset zone (the paper reads its lower edge as 1.46 deg). Lift (Cl ~ 0.264) and pressure at x = 0.748 stabilize cleanly.",
       "0.800_1.6": "Figures 7a-b (M = 0.800, alpha = 1.6 deg): Just +0.2 deg higher, undamped oscillations appear in lift (Cl ~ 0.2987) and pressure at x = 0.63 (just after the foot of the shock). Buffet onset!",
       "0.800_2.0": "Figures 7c-d (M = 0.800, alpha = 2.0 deg): Sustained shock buffet oscillations in lift (Cl ~ 0.3638) and post-shock pressure at x = 0.63."
     };
@@ -960,8 +962,8 @@ html, body {
         ctx.beginPath();
         for (let k = 0; k < 5; k++) {
           const ang = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
-          const vx = x + Math.cos(ang) * 6.5;
-          const vy = y + Math.sin(ang) * 6.5;
+          const vx = x + Math.cos(ang) * 9;
+          const vy = y + Math.sin(ang) * 9;
           if (k === 0) ctx.moveTo(vx, vy);
           else ctx.lineTo(vx, vy);
         }
@@ -974,14 +976,14 @@ html, body {
       });
       ctx.restore();
 
-      // Literature points, on top so none is hidden behind a Singh marker
+      // Literature points, small and on top so neither set hides the other
       ctx.save();
       ctx.fillStyle = C.c3;
       ctx.strokeStyle = C.bg;
       ctx.lineWidth = 1;
       LIT_POINTS.forEach(p => {
         ctx.beginPath();
-        ctx.arc(xOf(p.m), yOf(p.a), 3.5, 0, Math.PI * 2);
+        ctx.arc(xOf(p.m), yOf(p.a), 3, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       });
@@ -1289,9 +1291,11 @@ html, body {
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       const { pad, pw, ph, mMin, mMax, aMin, aMax } = mapGeom;
-      const m = mMin + ((x - pad.l) / pw) * (mMax - mMin);
+      // Accept clicks a few pixels past either side, so markers on the plot edge are fully clickable
+      if (x < pad.l - 6 || x > pad.l + pw + 6) return;
+      const m = Math.min(mMax, Math.max(mMin, mMin + ((x - pad.l) / pw) * (mMax - mMin)));
       const a = aMin + ((pad.t + ph - y) / ph) * (aMax - aMin);
-      if (m >= mMin && m <= mMax && a >= 0.5 && a <= 6.5) {
+      if (a >= 0.5 && a <= 6.5) {
         state.m = Math.round(m / 0.005) * 0.005;
         state.a = Math.round(a * 10) / 10;
         updateUI();
