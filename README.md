@@ -15,6 +15,7 @@ DOI: [10.1007/BF01246921](https://doi.org/10.1007/BF01246921) | PDF: [docs/paper
 - [docs/session-transcript.html](docs/session-transcript.html) - Self-contained HTML transcript of the original research session (rendered Markdown, KaTeX math, and embedded interactive labs). It is kept as a record; a note at the top lists four conclusions that were later corrected.
 - [docs/paper/singh-2001-shock-buffet-onset.pdf](docs/paper/singh-2001-shock-buffet-onset.pdf) - Original 2001 *Acta Mechanica* paper PDF.
 - [src/buffet_hopf_solver.py](src/buffet_hopf_solver.py) - Standalone Python reference implementation of the 1D finite-volume JST/RK5/LTS/IRS/multigrid PDE solver. It computes the onset tables used by the lab for 14 grids, and the CFL at which a coupled implicit solver stops seeing buffet (about a minute on 4 cores).
+- [src/ns2d](src/ns2d/README.md) - 2D Navier-Stokes solver for the NACA 0012, written from the paper's description, and a comparison of buffet onset with and without local time stepping. The two agree within about 0.1° at Mach 0.725 and 0.2° at Mach 0.80. Its own limits are listed there.
 
 ## Running locally
 
