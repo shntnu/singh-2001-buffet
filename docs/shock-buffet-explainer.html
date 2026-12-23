@@ -260,6 +260,7 @@ html, body {
             <h2 class="text-sm font-semibold">Buffet Onset Boundary (Figure 8)</h2>
             <p class="text-xs text-[var(--muted-foreground)]">
               Click anywhere on the chart to test that (M<sub>inf</sub>, alpha) point.
+              Experiment and comparison points are read from Bartels (1998), Fig. 23, to about 0.1 deg.
             </p>
           </div>
           <div class="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
@@ -449,14 +450,17 @@ html, body {
 
   <script>
     // ---- Paper Data & Physics Model ----
-    // Experimental McDevitt et al. (1985) buffet onset shaded band (approx digitized from Fig. 8)
+    // Fig. 8 of the paper is drawn over Fig. 23 of Bartels (1998), NASA/TP-1998-206908. The band and the
+    // comparison points below are measured from that original, where no symbols are covered.
+    // Accuracy is about 0.1 deg. Both figures label the last Mach tick ".81", but its spacing is that of .85.
+    // Shaded band: McDevitt et al. (1985) experiment
     const EXP_BAND = [
-      { m: 0.700, lo: 5.05, hi: 7.75 },
-      { m: 0.725, lo: 4.13, hi: 6.80 },
-      { m: 0.750, lo: 3.15, hi: 6.00 },
-      { m: 0.775, lo: 2.25, hi: 5.00 },
-      { m: 0.800, lo: 1.46, hi: 3.90 },
-      { m: 0.810, lo: 1.00, hi: 3.30 }
+      { m: 0.700, lo: 4.85, hi: 8.00 },
+      { m: 0.725, lo: 4.20, hi: 7.30 },
+      { m: 0.750, lo: 3.40, hi: 6.50 },
+      { m: 0.775, lo: 2.55, hi: 5.60 },
+      { m: 0.800, lo: 1.55, hi: 4.65 },
+      { m: 0.810, lo: 1.10, hi: 4.20 }
     ];
 
     // J. P. Singh (2001) Present Computations (onset points)
@@ -466,17 +470,21 @@ html, body {
       { m: 0.800, a: 1.6, label: "Singh (2001): M=0.800, a=1.6 deg" }
     ];
 
-    // Literature comparison points from Fig. 8
+    // Other computations
     const LIT_POINTS = [
-      { m: 0.725, a: 3.7, name: "Bartels k-w SST steady" },
-      { m: 0.725, a: 4.15, name: "Bartels k-w SST unsteady" },
-      { m: 0.750, a: 3.55, name: "Bartels k-w SST unsteady" },
-      { m: 0.775, a: 2.4, name: "Bartels k-w SST unsteady" },
-      { m: 0.800, a: 1.65, name: "Bartels k-w SST unsteady" },
-      { m: 0.725, a: 4.6, name: "Edwards (1993) Green's lag" },
-      { m: 0.750, a: 3.85, name: "Edwards (1993) Green's lag" },
-      { m: 0.775, a: 3.0, name: "Girodroux-Lavigne (1993)" },
-      { m: 0.800, a: 1.9, name: "Girodroux-Lavigne (1993)" }
+      { m: 0.725, a: 3.70, name: "Bartels k-w SST steady" },
+      { m: 0.810, a: 1.00, name: "Bartels k-w SST steady" },
+      { m: 0.725, a: 4.05, name: "Bartels k-w SST unsteady" },
+      { m: 0.775, a: 2.40, name: "Bartels k-w SST unsteady" },
+      { m: 0.810, a: 1.30, name: "Bartels k-w SST unsteady" },
+      { m: 0.725, a: 4.45, name: "Bartels k-w 2-layer Wilcox unsteady" },
+      { m: 0.775, a: 2.90, name: "Bartels k-w 2-layer Wilcox unsteady" },
+      { m: 0.810, a: 1.95, name: "Bartels k-w 2-layer Wilcox unsteady" },
+      { m: 0.810, a: 2.30, name: "Bartels k-w 1-layer Wilcox unsteady" },
+      { m: 0.750, a: 3.60, name: "Edwards (1993) Green's lag, unsteady" },
+      { m: 0.800, a: 1.70, name: "Edwards (1993) Green's lag, unsteady" },
+      { m: 0.775, a: 3.40, name: "Girodroux-Lavigne & Le Balleur (1988) algebraic, unsteady" },
+      { m: 0.800, a: 2.65, name: "Girodroux-Lavigne & Le Balleur (1988) algebraic, unsteady" }
     ];
 
     // Exact paper notes for preset combinations
@@ -927,7 +935,7 @@ html, body {
       ctx.save();
       ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
       ctx.fillStyle = C.muted;
-      ctx.fillText("Experiment: Buffet Zone", xOf(0.735), yOf(6.1));
+      ctx.fillText("Experiment: Buffet Zone", xOf(0.735), yOf(5.0));
       ctx.fillText("Steady Flow", xOf(0.708), yOf(1.4));
       ctx.restore();
 
@@ -943,17 +951,6 @@ html, body {
         else ctx.lineTo(x, y);
       });
       ctx.stroke();
-      ctx.restore();
-
-      // Literature points
-      ctx.save();
-      ctx.fillStyle = C.c3;
-      ctx.globalAlpha = 0.85;
-      LIT_POINTS.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(xOf(p.m), yOf(p.a), 3.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
       ctx.restore();
 
       // J. P. Singh (2001) Pentagon markers
@@ -973,6 +970,19 @@ html, body {
         ctx.fill();
         ctx.strokeStyle = C.bg;
         ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Literature points, on top so none is hidden behind a Singh marker
+      ctx.save();
+      ctx.fillStyle = C.c3;
+      ctx.strokeStyle = C.bg;
+      ctx.lineWidth = 1;
+      LIT_POINTS.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(xOf(p.m), yOf(p.a), 3.5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
       });
       ctx.restore();
@@ -1019,7 +1029,7 @@ html, body {
       }
       ctx.textAlign = "center";
       for (const m of [0.70, 0.725, 0.75, 0.775, 0.80]) {
-        ctx.fillText(m.toFixed(2), xOf(m), pad.t + ph + 16);
+        ctx.fillText(m.toFixed(3), xOf(m), pad.t + ph + 16);
       }
       ctx.fillStyle = C.fg;
       ctx.fillText("Mach Number (M_inf)", pad.l + pw / 2, h - 5);
