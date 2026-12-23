@@ -416,10 +416,11 @@ html, body {
             </p>
           </div>
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">What the paper itself shows</div>
+            <div class="font-semibold text-[var(--foreground)]">Your results do match experiment</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Your onsets (4.8, 2.9 and 1.6 deg) lie inside the shaded band of Fig. 8.
-              At Mach 0.775, though, the text quotes an experimental range of 3.5-4.0 deg, which would put 2.9 deg below it.
+              Your onsets (4.8, 2.9 and 1.6 deg) all lie inside the experimental band of Fig. 8.
+              The text quotes 3.5-4.0 deg at Mach 0.775, which would leave 2.9 deg out, but that looks like a misreading.
+              In the NASA figure yours was drawn over (Bartels 1998, Fig. 23), onset spans about 2.5-3.2 deg at Mach 0.775 and 3.4-4.1 deg at Mach 0.75.
             </p>
           </div>
         </div>
@@ -428,7 +429,7 @@ html, body {
           it is one-dimensional. On a real 321 x 65 C-grid the strongest stretching runs away from the wall, through the boundary layer, and nothing here represents that.
           The turbulence model and dissipation may also have shifted your onset; that is untested.</p>
           <p><span class="font-semibold text-[var(--foreground)]">Questions only you can answer:</span>
-          How was your grid spaced along the surface near the shock and trailing edge? Did onset move when you changed the grid? Where did the 3.5-4.0 deg range come from?</p>
+          How was your grid spaced along the surface near the shock and trailing edge? Did onset move when you changed the grid? Was the 3.5-4.0 deg range read at Mach 0.75 instead of 0.775?</p>
           <p><span class="font-semibold text-[var(--foreground)]">What would settle it:</span>
           one 2D case, such as Mach 0.725, run on the same grid with and without local time stepping.</p>
         </div>
