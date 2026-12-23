@@ -401,10 +401,10 @@ html, body {
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="font-semibold text-[var(--foreground)]">Correction to the earlier version</div>
+            <div class="font-semibold text-[var(--foreground)]">The uniform grid is a special case</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              This page used to say a smooth C-grid protects the onset angle, citing a shift of only 0.034 deg.
-              That grid has equal cells between shock and trailing edge, so the time step barely varies there and a small shift was built in.
+              It has equal cells between shock and trailing edge, so the time step barely varies there.
+              Its small shift of 0.034 deg is built in and says nothing about other grids.
               Making cells 1.25x larger at one end of that region moves onset by 0.3 to 0.5 deg, and stronger stretching can move it by more than a degree.
             </p>
           </div>
